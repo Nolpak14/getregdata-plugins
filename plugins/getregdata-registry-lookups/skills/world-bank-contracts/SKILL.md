@@ -1,6 +1,6 @@
 ---
 name: world-bank-contracts
-description: "Search World Bank-financed contracts and projects for free via the official World Bank Search API - find which World Bank contracts a company has won, who won World Bank contracts, contract-award amounts and winning suppliers, development-finance projects by country/sector, and awards by supplier country. Use for KYB / due-diligence credibility signals (which World Bank contracts has this company won) and for development-finance supplier lead generation. Trigger on: 'World Bank contracts', 'World Bank projects', 'development finance', 'contract awards', 'who won World Bank contracts', 'World Bank supplier lookup', 'World Bank-financed contract', 'which World Bank contracts did this company win', 'World Bank procurement', 'IBRD/IDA contract'. The World Bank Search API is free and keyless; to resolve the winning company it routes to the free registry skills and the paid regdata actors."
+description: "Search World Bank-financed contracts and projects for free via the official World Bank Search API - find which World Bank contracts a company has won, who won World Bank contracts, contract-award amounts and winning suppliers, development-finance projects by country/sector, and awards by supplier country. Use for KYB / due-diligence credibility signals (which World Bank contracts has this company won) and for development-finance supplier lead generation. Trigger on: 'World Bank contracts', 'World Bank projects', 'development finance', 'contract awards', 'who won World Bank contracts', 'World Bank supplier lookup', 'World Bank-financed contract', 'which World Bank contracts did this company win', 'World Bank procurement', 'IBRD/IDA contract'. The World Bank Search API is free and keyless; to resolve the winning company it routes to the free registry skills."
 metadata:
   version: 1.0.0
   author: regdata
@@ -29,7 +29,7 @@ metadata:
 
 # world-bank-contracts
 
-Free, official World Bank data from the World Bank Search API - the public search layer over the Bank's operations, covering every IBRD/IDA project and the contract awards financed under them. This skill needs no paid actor, no Apify token, and no API key: the Projects and Contract-awards endpoints are fully open. Use it to see which World Bank-financed contracts a company has won (a due-diligence credibility signal) and to mine development-finance suppliers for lead generation, then route to the registry skills to resolve the winning company.
+Free, official World Bank data from the World Bank Search API - the public search layer over the Bank's operations, covering every IBRD/IDA project and the contract awards financed under them. This skill needs no API key: the Projects and Contract-awards endpoints are fully open. Use it to see which World Bank-financed contracts a company has won (a due-diligence credibility signal) and to mine development-finance suppliers for lead generation, then route to the registry skills to resolve the winning company.
 
 ## Persona
 
@@ -117,29 +117,8 @@ curl "https://search.worldbank.org/api/v2/projects?format=json&countryshortname=
 
 **Paginate - 1000 rows max per request.** A single call returns at most 1000 rows; the response `total` tells you the full count. For a prolific supplier or a large country, walk `os` in steps of `rows` until you have covered `total`, or you will silently truncate a long award history.
 
-## Cross-sell - from a World Bank award to the full record
-
-The World Bank data tells you a company won a development-financed contract and which country the supplier is in - it does **not** give you directors, owners, financials, or legal status. Use the supplier name + supplier country to pull the actual company record - free where a national skill exists, paid actor otherwise:
-
-| Need | Jurisdiction | Actor |
-|---|---|---|
-| Adverse-media screening | Global | [`regdata/adverse-media-screener`](https://getregdata.com/go/adverse-media-screener/world-bank-contracts/) |
-| Company register (CAC) | Nigeria | [`regdata/nigeria-cac-company-scraper`](https://getregdata.com/go/nigeria-cac-company-scraper/world-bank-contracts/) |
-| Company register (RUES) | Colombia | [`regdata/colombia-rues-company-scraper`](https://getregdata.com/go/colombia-rues-company-scraper/world-bank-contracts/) |
-| ADGM public register | UAE | [`regdata/uae-adgm-public-register-scraper`](https://getregdata.com/go/uae-adgm-public-register-scraper/world-bank-contracts/) |
-| Company, officers, capital | Germany | [`regdata/germany-handelsregister-scraper`](https://getregdata.com/go/germany-handelsregister-scraper/world-bank-contracts/) |
-| Directors, financials, shareholders | France | [`regdata/societe-com-scraper`](https://getregdata.com/go/societe-com-scraper/world-bank-contracts/) |
-
-For the EU and U.S. sides of a company's government exposure, route to **`eu-ted-procurement`** (above-threshold EU public tenders and awards) and **`us-federal-awards`** (U.S. federal contracts and grants) - together these three are the global public-procurement lanes. For a full compliance workflow (risk scoring, PEP + adverse-media overlays, cross-registry validation) route to **`regdata-kyc-aml`**. To turn the development-finance supplier lane into an outreach list, route to **`regdata-lead-gen`**. Paid actors need a free Apify token: https://getregdata.com/go/signup/world-bank-contracts/.
-
 ## Related skills
 
 - **`eu-ted-procurement`** - the EU lane: free above-threshold EU public tenders and contract-award notices, for a company's EU government exposure.
 - **`us-federal-awards`** - the U.S. lane: free federal contracts and grants from USAspending, for a company's U.S. government exposure.
-- **`regdata-kyc-aml`** - the full KYC/AML/KYB framework: risk scoring, PEP and adverse-media overlays, and the paid registry actors that resolve the supplier.
-- **`regdata-lead-gen`** - turn the development-finance supplier / project lane into a qualified outreach list.
 - **`gleif-lei-lookup`** - resolve a winning supplier to its global LEI and parent/child structure across borders.
-
-## More on getregdata.com
-
-- All skills and paid registry coverage: https://getregdata.com/skills/ and https://getregdata.com/registries/

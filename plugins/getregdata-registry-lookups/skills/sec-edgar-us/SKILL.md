@@ -1,6 +1,6 @@
 ---
 name: sec-edgar-us
-description: "Look up U.S. public companies for free via the official SEC EDGAR APIs - company submissions and filing history (10-K, 10-Q, 8-K, Form 4), XBRL financial facts (assets, revenue, net income), ticker-to-CIK resolution, and full-text search across filings 2001-present. Use for KYB / know-your-business checks on SEC-registered issuers, financial due diligence, filing monitoring, and reading audited financials straight from the source. Trigger on: 'SEC EDGAR', 'SEC filings', 'find a 10-K', '10-Q', '8-K', 'CIK lookup', 'ticker to CIK', 'company financials from SEC', 'XBRL facts', 'is this a public company', 'US public company lookup'. EDGAR is free and covers SEC filers only; for private US and non-US companies it hands off to the paid regdata registry actors."
+description: "Look up U.S. public companies for free via the official SEC EDGAR APIs - company submissions and filing history (10-K, 10-Q, 8-K, Form 4), XBRL financial facts (assets, revenue, net income), ticker-to-CIK resolution, and full-text search across filings 2001-present. Use for KYB / know-your-business checks on SEC-registered issuers, financial due diligence, filing monitoring, and reading audited financials straight from the source. Trigger on: 'SEC EDGAR', 'SEC filings', 'find a 10-K', '10-Q', '8-K', 'CIK lookup', 'ticker to CIK', 'company financials from SEC', 'XBRL facts', 'is this a public company', 'US public company lookup'."
 metadata:
   version: 1.0.0
   author: regdata
@@ -31,7 +31,7 @@ metadata:
 
 # sec-edgar-us
 
-Free, official U.S. company data from the SEC EDGAR APIs. This skill needs no paid actor, no Apify token, and no API key - just a declarative `User-Agent` header. Use it as the front door for U.S. public-company verification and financial due diligence, and route to the paid regdata actors when you need private US companies or a non-US jurisdiction.
+Free, official U.S. company data from the SEC EDGAR APIs. This skill needs no API key - just a declarative `User-Agent` header. Use it as the front door for U.S. public-company verification and financial due diligence.
 
 ## Persona
 
@@ -118,29 +118,7 @@ curl -H "User-Agent: $SEC_UA" \
 
 **403 means the `User-Agent` is the problem.** A `403 Forbidden` on any endpoint almost always means a missing, empty, or non-declarative `User-Agent`. Set it before diagnosing anything else. A sustained `403`/throttle after many calls means you crossed 10 req/s - back off, there is no burst allowance.
 
-## Cross-sell - where the free API stops
-
-EDGAR covers **SEC-registered issuers only** - U.S. public companies and large filers. Private U.S. companies, small businesses, and every non-U.S. entity are **absent**. When the entity is not an SEC filer, this skill hands off to the paid regdata actors, which cover registers that have no free public API:
-
-| Need | Jurisdiction | Actor |
-|---|---|---|
-| Business entities, officers, agents | US - California | [`regdata/california-sos-business-scraper`](https://getregdata.com/go/california-sos-business-scraper/sec-edgar-us/) |
-| Business entities and new filings | US - Illinois | [`regdata/illinois-sos-business-search`](https://getregdata.com/go/illinois-sos-business-search/sec-edgar-us/) |
-| UCC liens | US - California | [`regdata/california-ucc-lien-scraper`](https://getregdata.com/go/california-ucc-lien-scraper/sec-edgar-us/) |
-| Lis pendens, liens, deeds (county clerks) | US - TX, OH, MI and more | [`regdata/us-county-recorded-documents`](https://getregdata.com/go/us-county-recorded-documents/sec-edgar-us/) |
-| Adverse-media screening | Global | [`regdata/adverse-media-screener`](https://getregdata.com/go/adverse-media-screener/sec-edgar-us/) |
-
-To resolve a public company to its global LEI and corporate structure, route to **`gleif-lei-lookup`**. For a full compliance workflow (risk scoring, PEP + adverse-media overlays, cross-registry validation) route to **`regdata-kyc-aml`**. Those actors need a free Apify token: https://getregdata.com/go/signup/sec-edgar-us/.
-
 ## Related skills
 
 - **`gleif-lei-lookup`** - resolve a public company to its global LEI and its parent/child structure across borders before or after the EDGAR pull.
-- **`companies-house-uk`** / **`norway-company-registry`** / **`france-company-lookup`** - free national sources for those jurisdictions.
 - **`sanctions-pep-screening`** - screen the officers, insiders (Form 4), and beneficial owners you found against sanctions and PEP lists.
-- **`regdata-kyc-aml`** - the full KYC/AML/KYB framework: risk scoring, PEP and adverse-media overlays, and the paid registry actors for private and non-US entities.
-- **`regdata-credit-risk`** - financial-distress and insolvency monitoring once the entity is identified.
-
-## More on getregdata.com
-
-- Full guide to this skill: https://getregdata.com/skills/sec-edgar-us/
-- All skills and paid registry coverage: https://getregdata.com/skills/ and https://getregdata.com/registries/

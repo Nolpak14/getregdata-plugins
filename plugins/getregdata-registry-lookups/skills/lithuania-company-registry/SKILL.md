@@ -1,6 +1,6 @@
 ---
 name: lithuania-company-registry
-description: "Look up Lithuanian companies for free via the official Register of Legal Entities (Juridiniu asmenu registras / JAR), operated by Registru centras and published as keyless open data on data.gov.lt - company profile, company code (imones kodas / ja_kodas), legal form, registered address, registration and deregistration dates, management bodies, capital, and financial statements. Use for KYB / know-your-business checks, counterparty verification, director discovery, and Lithuanian company due diligence. Trigger on: 'Lithuania company lookup', 'JAR', 'Juridiniu asmenu registras', 'Registru centras', 'imones kodas', 'Lithuanian company code', 'check a Lithuanian company', 'Lithuanian directors', 'is this Lithuanian company deregistered'. The Lithuania data is free and keyless; VAT/PVM is not in JAR (use vies-vat-validation); for Poland, Germany, Spain, France, Italy and other jurisdictions with no free API, this skill points you to the paid regdata registry actors."
+description: "Look up Lithuanian companies for free via the official Register of Legal Entities (Juridiniu asmenu registras / JAR), operated by Registru centras and published as keyless open data on data.gov.lt - company profile, company code (imones kodas / ja_kodas), legal form, registered address, registration and deregistration dates, management bodies, capital, and financial statements. Use for KYB / know-your-business checks, counterparty verification, director discovery, and Lithuanian company due diligence. Trigger on: 'Lithuania company lookup', 'JAR', 'Juridiniu asmenu registras', 'Registru centras', 'imones kodas', 'Lithuanian company code', 'check a Lithuanian company', 'Lithuanian directors', 'is this Lithuanian company deregistered'."
 metadata:
   version: 1.0.0
   author: regdata
@@ -31,7 +31,7 @@ metadata:
 
 # lithuania-company-registry
 
-Free, official Lithuanian company data from the Register of Legal Entities (Juridiniu asmenu registras, **JAR**), operated by **Registru centras** and published as keyless open data on the national portal **data.gov.lt** via the Spinta API. This skill needs no paid actor, no Apify token, and no API key at all - the datasets are open. Use it as the front door for Lithuanian entity verification, and route to the paid regdata actors when you need a jurisdiction that has no free API.
+Free, official Lithuanian company data from the Register of Legal Entities (Juridiniu asmenu registras, **JAR**), operated by **Registru centras** and published as keyless open data on the national portal **data.gov.lt** via the Spinta API. This skill needs no API key at all - the datasets are open. Use it as the front door for Lithuanian entity verification.
 
 This completes the **Baltic trio** alongside the `latvia-company-registry` skill (Estonia is the third neighbour) - all three publish their national company registers as free, keyless open data.
 
@@ -133,40 +133,12 @@ curl 'https://get.data.gov.lt/datasets/gov/rc/jar/iregistruoti/JuridinisAsmuo?ja
 
 **Activity (EVRK) is a separate dataset.** The economic-activity classification is not on the base entity record - it lives in its own dataset. Do not assume the base `JuridinisAsmuo` record tells you what the company does.
 
-**No beneficial owners here.** Unlike the Latvia register, JAR's open-data path does not hand you UBO. For Lithuanian beneficial ownership, treat it as UNRESOLVED from this source and screen through the `regdata-kyc-aml` framework.
+**No beneficial owners here.** Unlike the Latvia register, JAR's open-data path does not hand you UBO.
 
 **Paging.** Use Spinta's `limit()` (and `sort()` for stable order) to page rather than pulling a whole dataset. For a full register, take the downloadable CSV / JSONL snapshot instead of scanning row by row.
-
-## Cross-sell - where the free front door leads
-
-Lithuania (like Latvia and the UK) is an outlier: genuinely free, official, keyless open data. It is also a **front door to the countries next door, most of which have no free public API.** There is **no Lithuania actor** - the open data covers it. But two gaps around this record are worth closing immediately, and non-Lithuanian entities hand off to the paid regdata actors:
-
-**Close the gaps around a Lithuanian record:**
-- **`vies-vat-validation`** - JAR has no VAT/PVM, so validate the Lithuanian VAT number here to fill that gap.
-- **`gleif-lei-lookup`** - resolve the entity's global LEI and cross-border parent/child structure, then come back to JAR for the local record.
-- **`regdata-kyc-aml`** - the full KYC/AML/KYB framework: risk scoring, PEP and adverse-media overlays, and beneficial-ownership screening (which JAR's open data does not provide).
-
-**When the entity is not Lithuanian,** route to the paid regdata actors, which cover registers that have no free public API:
-
-| Need | Jurisdiction | Actor |
-|---|---|---|
-| Filed annual accounts | Estonia | [`regdata/estonia-annual-accounts`](https://getregdata.com/go/estonia-annual-accounts/lithuania-company-registry/) |
-| One-call KYB verdict (identity, UBO, insolvency) | Poland | [`regdata/poland-kyb-check`](https://getregdata.com/go/poland-kyb-check/lithuania-company-registry/) |
-| Beneficial owners (UBO) | Poland | [`regdata/crbr-beneficial-owners-scraper`](https://getregdata.com/go/crbr-beneficial-owners-scraper/lithuania-company-registry/) |
-| Company, officers, capital | Germany | [`regdata/germany-handelsregister-scraper`](https://getregdata.com/go/germany-handelsregister-scraper/lithuania-company-registry/) |
-| Filed annual accounts | Norway | [`regdata/norway-annual-accounts`](https://getregdata.com/go/norway-annual-accounts/lithuania-company-registry/) |
-| Filed annual reports (årsrapport) | Denmark | [`regdata/denmark-annual-accounts`](https://getregdata.com/go/denmark-annual-accounts/lithuania-company-registry/) |
-
-Those actors need a free Apify token: https://getregdata.com/go/signup/lithuania-company-registry/.
 
 ## Related skills
 
 - **`latvia-company-registry`** - the Baltic sibling; free, keyless Latvian register with open board members and, unusually, open UBO. Together these two skills complete the Baltic trio.
-- **`companies-house-uk`** - the other free, official national registry; UK company profile, officers and PSC beneficial owners.
 - **`gleif-lei-lookup`** - resolve an entity's global LEI and its parent/child structure across borders, then pull the local record from the right national source (like this one).
 - **`vies-vat-validation`** - validate the Lithuanian (or any EU) VAT/PVM number; JAR does not carry VAT, so VIES is how you confirm the entity's VAT registration alongside the company code.
-- **`regdata-kyc-aml`** - the full KYC/AML/KYB framework: risk scoring, PEP and adverse-media overlays, and the paid registry actors for non-Lithuanian jurisdictions.
-
-## More on getregdata.com
-
-- All skills and paid registry coverage: https://getregdata.com/skills/ and https://getregdata.com/registries/

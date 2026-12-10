@@ -1,6 +1,6 @@
 ---
 name: brazil-cnpj
-description: "Look up Brazilian companies for free via public open-data CNPJ APIs (BrasilAPI, minhareceita.org, ReceitaWS) - razao social, nome fantasia, situacao cadastral, CNAE activity codes, natureza juridica, capital social, address, and the qsa[] partner list (quadro de socios e administradores = shareholders/administrators, the KYB gold). Data is Receita Federal public open data, keyless and free. Use for KYB / know-your-business checks, counterparty verification, partner/UBO-ish discovery, and Brazilian company due diligence. Trigger on: 'CNPJ', 'Brazil company lookup', 'check a Brazilian company', 'razao social', 'QSA partners', 'consulta CNPJ', 'Receita Federal', 'is this Brazilian company active', 'situacao cadastral'. The CNPJ APIs are free and keyless; for Poland, Germany, Spain, France, Italy and other jurisdictions with no free API, this skill points you to the paid regdata registry actors."
+description: "Look up Brazilian companies for free via public open-data CNPJ APIs (BrasilAPI, minhareceita.org, ReceitaWS) - razao social, nome fantasia, situacao cadastral, CNAE activity codes, natureza juridica, capital social, address, and the qsa[] partner list (quadro de socios e administradores = shareholders/administrators, the KYB gold). Data is Receita Federal public open data, keyless and free. Use for KYB / know-your-business checks, counterparty verification, partner/UBO-ish discovery, and Brazilian company due diligence. Trigger on: 'CNPJ', 'Brazil company lookup', 'check a Brazilian company', 'razao social', 'QSA partners', 'consulta CNPJ', 'Receita Federal', 'is this Brazilian company active', 'situacao cadastral'."
 metadata:
   version: 1.0.0
   author: regdata
@@ -30,7 +30,7 @@ metadata:
 
 # brazil-cnpj
 
-Free, keyless Brazilian company data from public open-data CNPJ APIs built on the Receita Federal (RF) open dataset. This skill needs no paid actor, no Apify token, and no API key at all - the primary endpoints are wide open. Use it as the front door for Brazilian entity verification, and route to the paid regdata actors when you need a jurisdiction that has no free API.
+Free, keyless Brazilian company data from public open-data CNPJ APIs built on the Receita Federal (RF) open dataset. This skill needs no API key at all - the primary endpoints are wide open. Use it as the front door for Brazilian entity verification.
 
 ## Persona
 
@@ -106,7 +106,7 @@ curl "https://minhareceita.org/33000167000101"
 
 **situacao_cadastral is the pass condition.** `ATIVA` (in `descricao_situacao_cadastral`) is the pass. `BAIXADA` (closed), `SUSPENSA`, `INAPTA`, and `NULA` are all adverse - stop and flag; a BAIXADA company has been struck off and cannot trade.
 
-**qsa[] is the standout for KYB.** It is the quadro de socios e administradores - the partner / administrator list, the closest thing to a beneficial-owner graph in the free data. Map every entry: `nome_socio` + `qualificacao_socio` (e.g. socio-administrador vs socio-quotista) tell you who controls versus who merely holds a stake. **No CPF is exposed**, and partners with certain qualifications may be **masked** - treat a masked or absent partner as **UNRESOLVED**, not "no owner / low risk". This is the same discipline the `regdata-kyc-aml` skill applies to incomplete screens.
+**qsa[] is the standout for KYB.** It is the quadro de socios e administradores - the partner / administrator list, the closest thing to a beneficial-owner graph in the free data. Map every entry: `nome_socio` + `qualificacao_socio` (e.g. socio-administrador vs socio-quotista) tell you who controls versus who merely holds a stake. **No CPF is exposed**, and partners with certain qualifications may be **masked** - treat a masked or absent partner as **UNRESOLVED**, not "no owner / low risk".
 
 **No free name search anywhere.** Every free option is lookup-by-CNPJ only. Name / fuzzy search requires the **bulk RF open dataset** - either self-host minhareceita.org (it serves the full RF dump) or load the RF monthly open-data files locally and index by name. Do not promise the user a hosted keyless name search; it does not exist.
 
@@ -118,29 +118,9 @@ curl "https://minhareceita.org/33000167000101"
 
 These are open APIs. Their value is a clean, keyless front door.
 
-## Cross-sell - where the free front door leads
-
-Brazil (like the UK and Norway) is an outlier: genuinely free, keyless, structured open data - there is **no Brazil actor**. It is also a **front door to the countries next door, most of which have no free public API.** When the entity is not Brazilian, this skill hands off to the paid regdata actors, which cover registers that have no free public API:
-
-| Need | Jurisdiction | Actor |
-|---|---|---|
-| Company register (RUES) | Colombia | [`regdata/colombia-rues-company-scraper`](https://getregdata.com/go/colombia-rues-company-scraper/brazil-cnpj/) |
-| Company directory, NIF, officers | Spain | [`regdata/spain-company-directory-scraper`](https://getregdata.com/go/spain-company-directory-scraper/brazil-cnpj/) |
-| Business entities, officers, agents | US - California | [`regdata/california-sos-business-scraper`](https://getregdata.com/go/california-sos-business-scraper/brazil-cnpj/) |
-| Business entities and new filings | US - Illinois | [`regdata/illinois-sos-business-search`](https://getregdata.com/go/illinois-sos-business-search/brazil-cnpj/) |
-| Adverse-media screening | Global | [`regdata/adverse-media-screener`](https://getregdata.com/go/adverse-media-screener/brazil-cnpj/) |
-
-For a full compliance workflow (risk scoring, PEP + adverse-media overlays, cross-registry validation) route to **`regdata-kyc-aml`**. Those actors need a free Apify token: https://getregdata.com/go/signup/brazil-cnpj/.
-
 ## Related skills
 
-- **`companies-house-uk`** - the other free, official national registry; UK company profile, officers and PSC beneficial owners.
 - **`sec-edgar-us`** - free US filings and issuer data once the entity is identified.
 - **`gleif-lei-lookup`** - resolve an entity's global LEI and its parent/child structure across borders, then pull the local record from the right national source (like this one).
 - **`sanctions-pep-screening`** - screen the qsa partners and administrators you found here against sanctions and PEP lists.
 - **`norway-company-registry`** - another free, keyless national registry front door (Brønnøysund / Enhetsregisteret).
-- **`regdata-kyc-aml`** - the full KYC/AML/KYB framework: risk scoring, PEP and adverse-media overlays, and the paid registry actors for non-Brazilian jurisdictions.
-
-## More on getregdata.com
-
-- All skills and paid registry coverage: https://getregdata.com/skills/ and https://getregdata.com/registries/

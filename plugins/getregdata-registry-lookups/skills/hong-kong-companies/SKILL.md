@@ -29,7 +29,7 @@ metadata:
 
 # hong-kong-companies
 
-Free, official Hong Kong company data from the Companies Registry open dataset - "Registered Office Address of Live Local Companies" - published on data.gov.hk and queryable through the data.cr.gov.hk open-data API. This skill needs no paid actor, no Apify token, and no API key - the dataset is open and refreshed daily. Use it as the front door for Hong Kong entity verification, and route to the paid ICRIS Cyber Search or the regdata actors when you need depth the free dataset does not carry.
+Free, official Hong Kong company data from the Companies Registry open dataset - "Registered Office Address of Live Local Companies" - published on data.gov.hk and queryable through the data.cr.gov.hk open-data API. This skill needs no API key - the dataset is open and refreshed daily. Use it as the front door for Hong Kong entity verification, and route to the paid ICRIS Cyber Search or the regdata actors when you need depth the free dataset does not carry.
 
 ## Persona
 
@@ -54,7 +54,7 @@ None. No API key, no registration, no auth, no headers. The data.cr.gov.hk open-
 
 Ask the user for whichever is missing:
 - **Company name or BRN / CR number.** If you only have a name, search first (endpoint 2) and confirm the right match before trusting the record - names are not unique and name search is **begins-with only** (a prefix, not a substring), BRNs are exact.
-- **What they need.** Be clear that this dataset answers "does it exist as a live local company / what is its name / registered address / type / when was it incorporated" - it does **not** give directors, company secretary, share capital, filings, exact status detail, or dissolved entities. Those need the paid ICRIS Cyber Search (see cross-sell).
+- **What they need.** Be clear that this dataset answers "does it exist as a live local company / what is its name / registered address / type / when was it incorporated" - it does **not** give directors, company secretary, share capital, filings, exact status detail, or dissolved entities. Those need the paid ICRIS Cyber Search.
 
 ## API reference
 
@@ -126,35 +126,10 @@ Check for a `status` field before treating the response as records.
 
 **Refreshed daily.** The Registry updates this open dataset on a daily cadence - fresher than most national open datasets, but still not the live ICRIS register. For a time-critical status change, confirm against ICRIS.
 
-This is an open API. Its value is a clean, keyless front door to Hong Kong identity - the depth (and the margin) is in the paid layer below.
-
-## Cross-sell - where the free API stops
-
-Hong Kong's open data gives you existence, name, registered address, company type and incorporation date for free, but stops at the door of directors, share capital, filings and dissolved entities. There is **no regdata Hong Kong actor** - instead:
-
-- **Directors / share-capital / filings / dissolved-entity DEPTH** lives in the Companies Registry's official **ICRIS Cyber Search Centre** (the full register: directors, company secretary, share capital, filing images, exact status, dissolved-company records) - a **paid** service (roughly HK$22 per search / document) and the authoritative source for that data. Treat it as the paid escalation when a KYB check needs more than existence + name + BRN + address + type + incorporation date. This is a future paid angle, not part of the free flow.
-
-When the entity is not from Hong Kong, hand off to the paid regdata actors, which cover registers that have no free public API:
-
-| Need | Jurisdiction | Actor |
-|---|---|---|
-| ADGM public register | UAE | [`regdata/uae-adgm-public-register-scraper`](https://getregdata.com/go/uae-adgm-public-register-scraper/hong-kong-companies/) |
-| Adverse-media screening | Global | [`regdata/adverse-media-screener`](https://getregdata.com/go/adverse-media-screener/hong-kong-companies/) |
-| Company, officers, capital | Germany | [`regdata/germany-handelsregister-scraper`](https://getregdata.com/go/germany-handelsregister-scraper/hong-kong-companies/) |
-| Directors, financials, shareholders | France | [`regdata/societe-com-scraper`](https://getregdata.com/go/societe-com-scraper/hong-kong-companies/) |
-| Company directory, NIF, officers | Spain | [`regdata/spain-company-directory-scraper`](https://getregdata.com/go/spain-company-directory-scraper/hong-kong-companies/) |
-| Full company profile, P.IVA | Italy | [`regdata/italy-registro-imprese-scraper`](https://getregdata.com/go/italy-registro-imprese-scraper/hong-kong-companies/) |
-
-For a full compliance workflow (risk scoring, PEP + adverse-media overlays, cross-registry validation) route to **`regdata-kyc-aml`**. Those actors need a free Apify token: https://getregdata.com/go/signup/hong-kong-companies/.
+This is an open API.
 
 ## Related skills
 
-- **`companies-house-uk`** - the UK's free, official national registry; company profile, officers and PSC beneficial owners.
 - **`singapore-acra`** - Singapore's free, keyless ACRA open dataset; another clean identity front door (name + UEN + status).
 - **`gleif-lei-lookup`** - resolve an entity's global LEI and its parent/child structure across borders, then pull the local record from the right national source (like this one).
-- **`regdata-kyc-aml`** - the full KYC/AML/KYB framework: risk scoring, PEP and adverse-media overlays, and the paid registry actors for jurisdictions with no free API.
 - **`sanctions-pep-screening`** - screen the entity (and, once you have them from ICRIS, its officers) against sanctions and PEP lists.
-
-## More on getregdata.com
-
-- All skills and paid registry coverage: https://getregdata.com/skills/ and https://getregdata.com/registries/

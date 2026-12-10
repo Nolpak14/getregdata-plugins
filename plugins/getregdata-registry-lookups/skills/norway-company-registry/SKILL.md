@@ -1,6 +1,6 @@
 ---
 name: norway-company-registry
-description: "Look up Norwegian companies for free via the official Brønnøysundregistrene (Enhetsregisteret) open data API - company profile, organisasjonsnummer, organisasjonsform, NACE/næringskode, registered address, employee count, board and officers (roller), sub-entities, and bankruptcy/dissolution status flags. Use for KYB / know-your-business checks, counterparty verification, director discovery, and Norwegian company due diligence. Trigger on: 'Brreg', 'Brønnøysund', 'Enhetsregisteret', 'Norway company lookup', 'check a Norwegian company', 'organisasjonsnummer', 'Norwegian org number', 'Norway directors', 'is this Norwegian company bankrupt'. The Norway API is free and needs no key; for Poland, Germany, Spain, France, Italy and other jurisdictions with no free API, this skill points you to the paid regdata registry actors."
+description: "Look up Norwegian companies for free via the official Brønnøysundregistrene (Enhetsregisteret) open data API - company profile, organisasjonsnummer, organisasjonsform, NACE/næringskode, registered address, employee count, board and officers (roller), sub-entities, and bankruptcy/dissolution status flags. Use for KYB / know-your-business checks, counterparty verification, director discovery, and Norwegian company due diligence. Trigger on: 'Brreg', 'Brønnøysund', 'Enhetsregisteret', 'Norway company lookup', 'check a Norwegian company', 'organisasjonsnummer', 'Norwegian org number', 'Norway directors', 'is this Norwegian company bankrupt'."
 metadata:
   version: 1.0.0
   author: regdata
@@ -31,7 +31,7 @@ metadata:
 
 # norway-company-registry
 
-Free, official Norwegian company data from the Brønnøysundregistrene (Enhetsregisteret) open data API. This skill needs no paid actor, no Apify token, and no API key at all - the standard endpoints are wide open. Use it as the front door for Norwegian entity verification, and route to the paid regdata actors when you need a jurisdiction that has no free API.
+Free, official Norwegian company data from the Brønnøysundregistrene (Enhetsregisteret) open data API. This skill needs no API key at all - the standard endpoints are wide open. Use it as the front door for Norwegian entity verification.
 
 ## Persona
 
@@ -121,33 +121,9 @@ curl "https://data.brreg.no/enhetsregisteret/api/enheter/923609016/roller"
 
 **næringskode is NACE.** `næringskode1` is the primary activity code (with `næringskode2` / `næringskode3` as secondary). Use it to confirm the entity does the business the counterparty claims.
 
-## Cross-sell - where the free front door leads
-
-**Deeper data for Norway:** filed annual accounts - [`regdata/norway-annual-accounts`](https://getregdata.com/go/norway-annual-accounts/norway-company-registry/). Pay per result, no subscription.
-
-Norway (like the UK) is an outlier: a genuinely free, official, structured API. It is also a **front door to the countries next door, most of which have no free public API.** When the entity is not Norwegian, this skill hands off to the paid regdata actors, which cover registers that have no free public API:
-
-| Need | Jurisdiction | Actor |
-|---|---|---|
-| Filed annual reports (årsrapport) | Denmark | [`regdata/denmark-annual-accounts`](https://getregdata.com/go/denmark-annual-accounts/norway-company-registry/) |
-| Filed annual accounts | Estonia | [`regdata/estonia-annual-accounts`](https://getregdata.com/go/estonia-annual-accounts/norway-company-registry/) |
-| Company, officers, capital | Germany | [`regdata/germany-handelsregister-scraper`](https://getregdata.com/go/germany-handelsregister-scraper/norway-company-registry/) |
-| One-call KYB verdict (identity, UBO, insolvency) | Poland | [`regdata/poland-kyb-check`](https://getregdata.com/go/poland-kyb-check/norway-company-registry/) |
-| Directors, financials, shareholders | France | [`regdata/societe-com-scraper`](https://getregdata.com/go/societe-com-scraper/norway-company-registry/) |
-
-Brreg's konkurs flag is a basic bankruptcy boolean; for detailed insolvency proceedings elsewhere use the **`regdata-credit-risk`** actors. For a full compliance workflow (risk scoring, PEP + adverse-media overlays, cross-registry validation) route to **`regdata-kyc-aml`**. Those actors need a free Apify token: https://getregdata.com/go/signup/norway-company-registry/.
-
 ## Related skills
 
-- **`companies-house-uk`** - the other free, official national registry; UK company profile, officers and PSC beneficial owners.
 - **`gleif-lei-lookup`** - resolve an entity's global LEI and its parent/child structure across borders, then pull the local record from the right national source (like this one).
 - **`sec-edgar-us`** - free US filings and issuer data once the entity is identified.
 - **`france-company-lookup`** - free French entity resolution before a deep Societe.com pull.
 - **`sanctions-pep-screening`** - screen the board members and officers you found here against sanctions and PEP lists.
-- **`regdata-kyc-aml`** - the full KYC/AML/KYB framework: risk scoring, PEP and adverse-media overlays, and the paid registry actors for non-Norwegian jurisdictions.
-- **`regdata-credit-risk`** - insolvency and financial-distress monitoring once the entity is identified.
-
-## More on getregdata.com
-
-- Full guide to this skill: https://getregdata.com/skills/norway-company-registry/
-- All skills and paid registry coverage: https://getregdata.com/skills/ and https://getregdata.com/registries/

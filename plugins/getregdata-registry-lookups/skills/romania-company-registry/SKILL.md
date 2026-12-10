@@ -30,7 +30,7 @@ metadata:
 
 # romania-company-registry
 
-Free, official Romanian company data. Two keyless free paths: the **ANAF** API gives you a live, genuinely rich per-company record by CUI - identity, ONRC trade-registry number, CAEN activity code, VAT-payer status and the fiscal active/inactive flag; the **data.gov.ro ONRC** open data fills the one gap ANAF leaves (officers and shareholders) via bulk CSVs. No key, no Apify token. Use it as the front door for Romanian entity verification, and route to the paid regdata actors for jurisdictions with no free API.
+Free, official Romanian company data. Two keyless free paths: the **ANAF** API gives you a live, genuinely rich per-company record by CUI - identity, ONRC trade-registry number, CAEN activity code, VAT-payer status and the fiscal active/inactive flag; the **data.gov.ro ONRC** open data fills the one gap ANAF leaves (officers and shareholders) via bulk CSVs. Use it as the front door for Romanian entity verification.
 
 ## Persona
 
@@ -121,29 +121,8 @@ For officers you download `OD_REPREZENTANTI_LEGALI` and join it on CUI to the re
 - **Romanian-language columns and CAEN decode.** OD_FIRME and its sibling files use Romanian headers and coded values; the CAEN activity needs the nomenclature to turn `4321` into a readable trade.
 - **The certified full profile stays paid.** RECOM issues the legally-certified extract (with historical filings) for a fee and has no API. The free paths here are for verification and enrichment; they are not a substitute for the certified document when a counterparty demands one.
 
-## Cross-sell - where the free paths stop
-
-Romania has these two free official sources but **no regdata Romania actor**. When you need a jurisdiction whose government portal hands you nothing structured, route to the paid regdata actors, which cover registers that have no free public API:
-
-| Need | Jurisdiction | Actor |
-|---|---|---|
-| Company, officers, capital | Germany | [`regdata/germany-handelsregister-scraper`](https://getregdata.com/go/germany-handelsregister-scraper/romania-company-registry/) |
-| Full company profile, P.IVA | Italy | [`regdata/italy-registro-imprese-scraper`](https://getregdata.com/go/italy-registro-imprese-scraper/romania-company-registry/) |
-| Business directory (WKO) | Austria | [`regdata/wko-business-directory-scraper`](https://getregdata.com/go/wko-business-directory-scraper/romania-company-registry/) |
-| Filed annual accounts | Czechia | [`regdata/czech-annual-accounts`](https://getregdata.com/go/czech-annual-accounts/romania-company-registry/) |
-| Beneficial owners (RPVS) | Slovakia | [`regdata/slovakia-rpvs-ubo-scraper`](https://getregdata.com/go/slovakia-rpvs-ubo-scraper/romania-company-registry/) |
-| One-call KYB verdict (identity, UBO, insolvency) | Poland | [`regdata/poland-kyb-check`](https://getregdata.com/go/poland-kyb-check/romania-company-registry/) |
-
-For a full compliance workflow (risk scoring, PEP and adverse-media overlays, cross-registry validation) route to **`regdata-kyc-aml`**. Those actors need a free Apify token: https://getregdata.com/go/signup/romania-company-registry/.
-
 ## Related skills
 
-- **`regdata-kyc-aml`** - the full KYC/AML/KYB framework: risk scoring, PEP and adverse-media overlays, and the paid registry actors for jurisdictions with no free API.
 - **`gleif-lei-lookup`** - resolve a Romanian entity's global LEI and its parent/child structure across borders, then pull the local record from ANAF or the ONRC bulk.
 - **`vies-vat-validation`** - validate the Romanian VAT (country code `RO`) across the EU VIES service as the cheapest first step, then pull the richer identity and registration number here via ANAF.
-- **`companies-house-uk`** - the equivalent free national front door for UK companies.
 - **`sanctions-pep-screening`** - screen the company and its legal representatives against sanctions and PEP lists once identified.
-
-## More on getregdata.com
-
-- All skills and paid registry coverage: https://getregdata.com/skills/ and https://getregdata.com/registries/

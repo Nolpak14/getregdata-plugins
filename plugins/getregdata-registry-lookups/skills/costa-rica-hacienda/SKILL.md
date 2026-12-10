@@ -1,6 +1,6 @@
 ---
 name: costa-rica-hacienda
-description: "Look up Costa Rican companies and taxpayers for free by cedula juridica via the Ministerio de Hacienda public JSON endpoint (api.hacienda.go.cr) - the same keyless API Costa Rican e-invoicing (factura electronica) systems call. Returns the registered nombre (legal name), regimen tributario, tax standing (moroso / omiso / estado), administracion tributaria and the actividades[] economic-activity list with CIIU-derived codes. Use for KYB checks, counterparty verification, tax-status screening and Costa Rican company due diligence. Trigger on: 'cedula juridica', 'Costa Rica company lookup', 'check a Costa Rican company', 'Hacienda', 'situacion tributaria', 'is this Costa Rica company active', 'moroso', 'omiso', 'Costa Rican taxpayer', 'consulta cedula juridica'. Directors and shareholders (personeria) live in the separate paid Registro Nacional; for other Latin American registries this skill points to the paid regdata actors."
+description: "Look up Costa Rican companies and taxpayers for free by cedula juridica via the Ministerio de Hacienda public JSON endpoint (api.hacienda.go.cr) - the same keyless API Costa Rican e-invoicing (factura electronica) systems call. Returns the registered nombre (legal name), regimen tributario, tax standing (moroso / omiso / estado), administracion tributaria and the actividades[] economic-activity list with CIIU-derived codes. Use for KYB checks, counterparty verification, tax-status screening and Costa Rican company due diligence. Trigger on: 'cedula juridica', 'Costa Rica company lookup', 'check a Costa Rican company', 'Hacienda', 'situacion tributaria', 'is this Costa Rica company active', 'moroso', 'omiso', 'Costa Rican taxpayer', 'consulta cedula juridica'."
 metadata:
   version: 1.0.0
   author: regdata
@@ -27,7 +27,7 @@ metadata:
 
 # costa-rica-hacienda
 
-Free, keyless Costa Rican company and taxpayer data by cedula juridica via the Ministerio de Hacienda public JSON endpoint - the same API that Costa Rican e-invoicing (factura electronica) systems call to validate a counterparty. This skill needs no paid actor, no Apify token, and no API key at all. Use it as the front door for Costa Rican entity verification, and route to the paid regdata actors when you need a jurisdiction that has no free API.
+Free, keyless Costa Rican company and taxpayer data by cedula juridica via the Ministerio de Hacienda public JSON endpoint - the same API that Costa Rican e-invoicing (factura electronica) systems call to validate a counterparty. This skill needs no API key at all. Use it as the front door for Costa Rican entity verification.
 
 ## Persona
 
@@ -113,28 +113,7 @@ Pass the cedula digits verbatim. `3101006829` (a 10-digit `3101...` cedula jurid
 
 This is an open government endpoint - its value is a clean, keyless front door for tax-status and activity checks.
 
-## Cross-sell - where the free front door leads
-
-Costa Rica has a keyless tax-status API but the ownership layer (Registro Nacional) is paid and web-only, and there is **no regdata Costa Rica actor** - so this is a front door, not a full source. When you need ownership, other jurisdictions, or a compliance workflow, hand off to the paid regdata actors, which cover registers that have no free public API:
-
-| Need | Jurisdiction | Actor |
-|---|---|---|
-| Company register (RUES) | Colombia | [`regdata/colombia-rues-company-scraper`](https://getregdata.com/go/colombia-rues-company-scraper/costa-rica-hacienda/) |
-| Company directory, NIF, officers | Spain | [`regdata/spain-company-directory-scraper`](https://getregdata.com/go/spain-company-directory-scraper/costa-rica-hacienda/) |
-| Business entities, officers, agents | US - California | [`regdata/california-sos-business-scraper`](https://getregdata.com/go/california-sos-business-scraper/costa-rica-hacienda/) |
-| Business entities and new filings | US - Illinois | [`regdata/illinois-sos-business-search`](https://getregdata.com/go/illinois-sos-business-search/costa-rica-hacienda/) |
-| Adverse-media screening | Global | [`regdata/adverse-media-screener`](https://getregdata.com/go/adverse-media-screener/costa-rica-hacienda/) |
-
-For a full compliance workflow (risk scoring, PEP + adverse-media overlays, cross-registry validation) route to **`regdata-kyc-aml`**. Those actors need a free Apify token: https://getregdata.com/go/signup/costa-rica-hacienda/.
-
 ## Related skills
 
 - **`brazil-cnpj`** - another free, keyless national lookup front door (Receita Federal CNPJ open data), with the qsa[] partner list Costa Rica's tax API lacks.
-- **`mexico-denue`** - the regional neighbour: free Mexican business/establishment lookup via INEGI's DENUE open data.
-- **`peru-ruc`** - free Peruvian company lookup by RUC, another Latin American keyless front door.
 - **`gleif-lei-lookup`** - resolve an entity's global LEI and its parent/child structure across borders, then pull the local record from the right national source (like this one).
-- **`regdata-kyc-aml`** - the full KYC/AML/KYB framework: risk scoring, PEP and adverse-media overlays, and the paid registry actors for jurisdictions with no free API.
-
-## More on getregdata.com
-
-- All skills and paid registry coverage: https://getregdata.com/skills/ and https://getregdata.com/registries/

@@ -1,6 +1,6 @@
 ---
 name: vietnam-business
-description: "Look up Vietnamese companies for free by tax code (MST / ma so thue) via the VietQR business API (api.vietqr.io) - a keyless, third-party aggregator of Vietnam General Department of Taxation (GDT) public records. Returns the Vietnamese legal name, international name, short name, registered address, and tax status (e.g. 'NNT dang hoat dong' = active). Use for a quick Vietnam company / tax-code check, counterparty verification, and Vietnamese business lookup. Trigger on: 'Vietnam company lookup', 'tax code', 'MST', 'ma so thue', 'check a Vietnamese company', 'is this Vietnam company active', 'Vietnamese business lookup', 'Vietnam MST lookup'. Not an official government API - it is a CASSO-operated aggregator with partial fields and ~monthly lag; verify against the official portal for authoritative use. For deeper Vietnam data and jurisdictions with no free API, this skill points you to the paid regdata registry actors."
+description: "Look up Vietnamese companies for free by tax code (MST / ma so thue) via the VietQR business API (api.vietqr.io) - a keyless, third-party aggregator of Vietnam General Department of Taxation (GDT) public records. Returns the Vietnamese legal name, international name, short name, registered address, and tax status (e.g. 'NNT dang hoat dong' = active). Use for a quick Vietnam company / tax-code check, counterparty verification, and Vietnamese business lookup. Trigger on: 'Vietnam company lookup', 'tax code', 'MST', 'ma so thue', 'check a Vietnamese company', 'is this Vietnam company active', 'Vietnamese business lookup', 'Vietnam MST lookup'. Not an official government API - it is a CASSO-operated aggregator with partial fields and ~monthly lag; verify against the official portal for authoritative use."
 metadata:
   version: 1.0.0
   author: regdata
@@ -28,7 +28,7 @@ metadata:
 
 # vietnam-business
 
-Free, keyless Vietnamese company lookup by tax code (MST) via the VietQR business API. This skill needs no paid actor, no Apify token, and no API key. Use it as a quick front door for Vietnam entity verification - and know its limits before you rely on it.
+Free, keyless Vietnamese company lookup by tax code (MST) via the VietQR business API. This skill needs no API key. Use it as a quick front door for Vietnam entity verification - and know its limits before you rely on it.
 
 ## Persona
 
@@ -114,29 +114,8 @@ The tax code is the MST digit string - pass it verbatim. FPT (`0101248141`) veri
 
 This is an open aggregator - its only value is a clean, keyless, quick tax-code lookup.
 
-## Cross-sell - where the free front door leads
-
-Vietnam has a keyless quick-check API but **no authoritative free API and no regdata Vietnam actor** - so this is a front door, not a full source. When you need full profiles, other jurisdictions, or a compliance workflow, hand off to the paid regdata actors, which cover registers that have no free public API:
-
-| Need | Jurisdiction | Actor |
-|---|---|---|
-| ADGM public register | UAE | [`regdata/uae-adgm-public-register-scraper`](https://getregdata.com/go/uae-adgm-public-register-scraper/vietnam-business/) |
-| Adverse-media screening | Global | [`regdata/adverse-media-screener`](https://getregdata.com/go/adverse-media-screener/vietnam-business/) |
-| Company, officers, capital | Germany | [`regdata/germany-handelsregister-scraper`](https://getregdata.com/go/germany-handelsregister-scraper/vietnam-business/) |
-| Directors, financials, shareholders | France | [`regdata/societe-com-scraper`](https://getregdata.com/go/societe-com-scraper/vietnam-business/) |
-| Company directory, NIF, officers | Spain | [`regdata/spain-company-directory-scraper`](https://getregdata.com/go/spain-company-directory-scraper/vietnam-business/) |
-| Full company profile, P.IVA | Italy | [`regdata/italy-registro-imprese-scraper`](https://getregdata.com/go/italy-registro-imprese-scraper/vietnam-business/) |
-
-For a full compliance workflow (risk scoring, PEP + adverse-media overlays, cross-registry validation) route to **`regdata-kyc-aml`**. Those actors need a free Apify token: https://getregdata.com/go/signup/vietnam-business/.
-
 ## Related skills
 
-- **`regdata-kyc-aml`** - the full KYC/AML/KYB framework: risk scoring, PEP and adverse-media overlays, and the paid registry actors for jurisdictions with no free API.
 - **`gleif-lei-lookup`** - resolve an entity's global LEI and its parent/child structure across borders, then pull the local record from the right national source.
-- **`companies-house-uk`** - free, official UK company data: profile, officers, and PSC beneficial owners.
 - **`singapore-acra`** - the regional neighbour: Singapore ACRA company lookup.
 - **`brazil-cnpj`** - another free, keyless national lookup front door (Receita Federal CNPJ open data).
-
-## More on getregdata.com
-
-- All skills and paid registry coverage: https://getregdata.com/skills/ and https://getregdata.com/registries/

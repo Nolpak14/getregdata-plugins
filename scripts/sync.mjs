@@ -12,6 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { stripForPlugin, findLeaks } from './transform.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const CANON = path.resolve(process.env.GETREGDATA_REPO || path.join(ROOT, '..', 'getregdata'), 'skills');
@@ -41,7 +42,7 @@ function filesUnder(dir) {
   return out;
 }
 
-let drift = 0, copied = 0;
+let drift = 0, copied = 0, leaks = 0;
 for (const [plugin, skills] of Object.entries(PLUGINS)) {
   const dest = path.join(ROOT, plugin, 'skills');
   const present = fs.existsSync(dest) ? fs.readdirSync(dest) : [];
@@ -55,15 +56,23 @@ for (const [plugin, skills] of Object.entries(PLUGINS)) {
     for (const f of filesUnder(src)) {
       const rel = path.relative(src, f);
       const to = path.join(dest, s, rel);
-      const same = fs.existsSync(to) && norm(fs.readFileSync(to)) === norm(fs.readFileSync(f));
+      // SKILL.md and other text files get the directory build: no paid hand-offs (transform.mjs).
+      const isText = /\.(md|txt|json|ya?ml)$/i.test(rel);
+      const want = isText ? stripForPlugin(norm(fs.readFileSync(f)), skills) : norm(fs.readFileSync(f));
+      if (isText) {
+        const hit = findLeaks(want);
+        if (hit.length) { leaks++; console.log(`LEAK    ${plugin}/skills/${s}/${rel}: ${hit.join(', ')}`); }
+      }
+      const same = fs.existsSync(to) && norm(fs.readFileSync(to)) === want;
       if (same) continue;
       drift++;
       if (CHECK) { console.log(`DRIFT   ${plugin}/skills/${s}/${rel}`); continue; }
       fs.mkdirSync(path.dirname(to), { recursive: true });
-      fs.writeFileSync(to, norm(fs.readFileSync(f)));
+      fs.writeFileSync(to, want);
       copied++;
     }
   }
 }
+if (leaks) { console.error(`${leaks} file(s) leak paid or method wording - add <!-- plugin:omit --> markers in the canonical skill`); process.exit(1); }
 if (CHECK) { console.log(drift ? `${drift} file(s) out of sync - run node scripts/sync.mjs` : 'in sync'); process.exit(drift ? 1 : 0); }
 console.log(`copied ${copied} file(s)`);

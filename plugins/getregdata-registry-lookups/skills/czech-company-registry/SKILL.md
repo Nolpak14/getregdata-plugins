@@ -1,6 +1,6 @@
 ---
 name: czech-company-registry
-description: "Look up Czech companies for free via ARES, the Czech Ministry of Finance's official keyless REST API over the Czech business registers: company identity by IČO (name, legal form, DIČ, registered office, founding date, CZ-NACE activity codes, which registers the entity is in) and the public commercial register (veřejný rejstřík) extract - statutory body and its members by name, other bodies, shareholders, registered capital, court file number. Search by name, IČO list, municipality, legal form and NACE division to build Czech B2B lists. Use for Czech KYB checks, counterparty verification, director discovery and lead lists. Trigger on: 'ARES', 'IČO', 'ICO lookup', 'obchodní rejstřík', 'veřejný rejstřík', 'check a Czech company', 'Czech company lookup', 'jednatel', 'Czech directors'. ARES has no financial figures or insolvency detail - the paid regdata actors this skill points to read the filed annual accounts and the ISIR insolvency register."
+description: "Look up Czech companies for free via ARES, the Czech Ministry of Finance's official keyless REST API over the Czech business registers: company identity by IČO (name, legal form, DIČ, registered office, founding date, CZ-NACE activity codes, which registers the entity is in) and the public commercial register (veřejný rejstřík) extract - statutory body and its members by name, other bodies, shareholders, registered capital, court file number. Search by name, IČO list, municipality, legal form and NACE division to build Czech B2B lists. Use for Czech KYB checks, counterparty verification, director discovery and lead lists. Trigger on: 'ARES', 'IČO', 'ICO lookup', 'obchodní rejstřík', 'veřejný rejstřík', 'check a Czech company', 'Czech company lookup', 'jednatel', 'Czech directors'."
 metadata:
   version: 1.0.0
   author: regdata
@@ -30,7 +30,7 @@ metadata:
 
 # czech-company-registry
 
-Free, official Czech company data from **ARES** (Administrativní registr ekonomických subjektů), the Ministry of Finance's REST API that aggregates the Czech business registers - including the public commercial register kept by the courts. No key, no registration. Use it as the front door for Czech entity verification and list building; route to the paid regdata actors for filed annual accounts, insolvency proceedings and public auctions.
+Free, official Czech company data from **ARES** (Administrativní registr ekonomických subjektů), the Ministry of Finance's REST API that aggregates the Czech business registers - including the public commercial register kept by the courts. No key, no registration.
 
 ## Persona
 
@@ -97,9 +97,9 @@ Send search bodies as UTF-8. Some Windows shells mangle Czech diacritics in inli
    -> statutarniOrgany[].clenoveOrganu[] without datumVymazu = current members
    -> akcionari, zakladniKapital
 
-4. Flag for a paid check
+4. Flag for a deeper check
    -> no recent accounts on file, a distressed sector, or a large exposure:
-      read the filed accounts and screen ISIR (see cross-sell)
+      read the filed accounts and screen ISIR
 ```
 
 ## Output interpretation
@@ -114,30 +114,9 @@ Send search bodies as UTF-8. Some Windows shells mangle Czech diacritics in inli
 
 **No figures, no insolvency detail.** ARES shows that an entity exists and who runs it. Revenue, profit and balance sheet live in the filed documents (Sbírka listin), and insolvency proceedings in ISIR.
 
-## Cross-sell - where the free front door leads
-
-**Deeper data for Czechia:** filed annual accounts (revenue, profit, assets, equity, liabilities, up to 5 years) - [`regdata/czech-annual-accounts`](https://getregdata.com/go/czech-annual-accounts/czech-company-registry/); insolvency register (ISIR) - [`regdata/czech-isir-insolvency-scraper`](https://getregdata.com/go/czech-isir-insolvency-scraper/czech-company-registry/); judicial-executor auctions (Portál dražeb) - [`regdata/czech-drazby-auction-scraper`](https://getregdata.com/go/czech-drazby-auction-scraper/czech-company-registry/). Pay per result, no subscription.
-
-ARES tells you who the company is. For a Czech counterparty's numbers and distress history, and for its neighbours:
-
-| Need | Jurisdiction | Actor |
-|---|---|---|
-| Beneficial owners (RPVS) | Slovakia | [`regdata/slovakia-rpvs-ubo-scraper`](https://getregdata.com/go/slovakia-rpvs-ubo-scraper/czech-company-registry/) |
-| One-call KYB verdict (identity, UBO, insolvency) | Poland | [`regdata/poland-kyb-check`](https://getregdata.com/go/poland-kyb-check/czech-company-registry/) |
-| Company, officers, capital | Germany | [`regdata/germany-handelsregister-scraper`](https://getregdata.com/go/germany-handelsregister-scraper/czech-company-registry/) |
-| Insolvency notices | Germany | [`regdata/germany-insolvency-scraper`](https://getregdata.com/go/germany-insolvency-scraper/czech-company-registry/) |
-| Business directory (WKO) | Austria | [`regdata/wko-business-directory-scraper`](https://getregdata.com/go/wko-business-directory-scraper/czech-company-registry/) |
-| Insolvency edicts (Ediktsdatei) | Austria | [`regdata/austria-ediktsdatei-scraper`](https://getregdata.com/go/austria-ediktsdatei-scraper/czech-company-registry/) |
-
-For risk scoring across these route to **`regdata-credit-risk`**; for a KYC/AML file, **`regdata-kyc-aml`**; for a revenue-qualified prospect list, **`regdata-lead-gen`**. The paid actors need a free Apify token: https://getregdata.com/go/signup/czech-company-registry/.
-
 ## Related skills
 
 - **`poland-company-registry`** - the free KRS and VAT white-list equivalent for Polish counterparties.
 - **`vies-vat-validation`** - confirm the Czech DIČ (CZ + digits) as an EU VAT number.
 - **`gleif-lei-lookup`** - LEI and group structure for larger Czech companies.
 - **`sanctions-pep-screening`** - screen the statutory-body members you found here.
-
-## More on getregdata.com
-
-- All skills and paid registry coverage: https://getregdata.com/skills/ and https://getregdata.com/registries/

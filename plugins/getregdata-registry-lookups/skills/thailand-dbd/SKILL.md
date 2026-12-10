@@ -1,6 +1,6 @@
 ---
 name: thailand-dbd
-description: "Look up Thai companies for free via the official DBD OpenAPI (Department of Business Development, กรมพัฒนาธุรกิจการค้า) - juristic person profile by 13-digit registration number: NameTH, NameEN, Type, RegisterDate, Status, RegisterCapital, PaidUpCapital, BranchName, structured Address, and Objective (TSIC code). Use for KYB / know-your-business checks, counterparty verification, and Thai company due diligence. Trigger on: 'DBD', 'Thailand company lookup', 'check a Thai company', 'juristic person', 'Thai company registration', 'Thai company number', 'is this Thai company active', 'กรมพัฒนาธุรกิจการค้า'. The Thailand DBD OpenAPI is free and keyless; for Poland, Germany, Spain, France, Italy and other jurisdictions with no free API, this skill points you to the paid regdata registry actors."
+description: "Look up Thai companies for free via the official DBD OpenAPI (Department of Business Development, กรมพัฒนาธุรกิจการค้า) - juristic person profile by 13-digit registration number: NameTH, NameEN, Type, RegisterDate, Status, RegisterCapital, PaidUpCapital, BranchName, structured Address, and Objective (TSIC code). Use for KYB / know-your-business checks, counterparty verification, and Thai company due diligence. Trigger on: 'DBD', 'Thailand company lookup', 'check a Thai company', 'juristic person', 'Thai company registration', 'Thai company number', 'is this Thai company active', 'กรมพัฒนาธุรกิจการค้า'."
 metadata:
   version: 1.0.0
   author: regdata
@@ -27,7 +27,7 @@ metadata:
 
 # thailand-dbd
 
-Free, official Thai company data from the DBD OpenAPI, run by Thailand's Department of Business Development (กรมพัฒนาธุรกิจการค้า, DBD) under the Ministry of Commerce. This skill needs no paid actor, no Apify token, and **no API key at all** - the public OpenAPI is keyless. Use it as the front door for Thai entity verification, and route to the paid regdata actors when you need a jurisdiction that has no free API.
+Free, official Thai company data from the DBD OpenAPI, run by Thailand's Department of Business Development (กรมพัฒนาธุรกิจการค้า, DBD) under the Ministry of Commerce. This skill needs **no API key at all** - the public OpenAPI is keyless. Use it as the front door for Thai entity verification.
 
 ## Persona
 
@@ -106,33 +106,11 @@ curl "https://openapi.dbd.go.th/api/v1/juristic_person/0105500002383"
 
 **Dates are Gregorian YYYYMMDD.** `RegisterDate` is a plain `YYYYMMDD` string on the Gregorian calendar - not the Thai Buddhist-era year. Parse accordingly.
 
-**No board / beneficial-owner feed on the keyless API.** The public OpenAPI gives the profile, not directors or shareholders / beneficial owners. Ownership needs the GDX `v4` path (shareholders) - and even that is not a full UBO feed. Flag ownership as UNRESOLVED, the same discipline `regdata-kyc-aml` applies to incomplete screens.
+**No board / beneficial-owner feed on the keyless API.** The public OpenAPI gives the profile, not directors or shareholders / beneficial owners. Ownership needs the GDX `v4` path (shareholders) - and even that is not a full UBO feed.
 
 **No name search on the public OpenAPI.** `GET` for a name returns 404 - name-to-ID resolution needs the GDX `v4` name search (free key) or the `opendata.dbd.go.th` bulk CSVs. State this to the user rather than guessing an ID.
 
-## Cross-sell - where the free API stops
-
-Thailand (like the UK and Japan) is an outlier: a free, official, keyless open-data API. **No regdata Thai actor exists yet.** When the entity is not Thai, this skill hands off to the paid regdata actors, which cover registers that have no free public API:
-
-| Need | Jurisdiction | Actor |
-|---|---|---|
-| ADGM public register | UAE | [`regdata/uae-adgm-public-register-scraper`](https://getregdata.com/go/uae-adgm-public-register-scraper/thailand-dbd/) |
-| Adverse-media screening | Global | [`regdata/adverse-media-screener`](https://getregdata.com/go/adverse-media-screener/thailand-dbd/) |
-| Company, officers, capital | Germany | [`regdata/germany-handelsregister-scraper`](https://getregdata.com/go/germany-handelsregister-scraper/thailand-dbd/) |
-| Directors, financials, shareholders | France | [`regdata/societe-com-scraper`](https://getregdata.com/go/societe-com-scraper/thailand-dbd/) |
-| Company directory, NIF, officers | Spain | [`regdata/spain-company-directory-scraper`](https://getregdata.com/go/spain-company-directory-scraper/thailand-dbd/) |
-| Full company profile, P.IVA | Italy | [`regdata/italy-registro-imprese-scraper`](https://getregdata.com/go/italy-registro-imprese-scraper/thailand-dbd/) |
-
-Resolve the Thai juristic person number here, then map it to a global LEI with **`gleif-lei-lookup`** for cross-border structure. For a full compliance workflow (risk scoring, PEP + adverse-media overlays, cross-registry validation) route to **`regdata-kyc-aml`**. Those actors need a free Apify token: https://getregdata.com/go/signup/thailand-dbd/.
-
 ## Related skills
 
-- **`japan-company-registry`** - the free, official Japanese gBizINFO open-data API; profile, corporate number and enrichment.
-- **`companies-house-uk`** - the free, official UK registry; company profile, officers and PSC beneficial owners.
 - **`singapore-acra`** - the neighbouring ASEAN registry (ACRA / BizFile) for Singapore entity verification.
 - **`gleif-lei-lookup`** - map a Thai juristic person number to a global LEI and its parent/child structure across borders.
-- **`regdata-kyc-aml`** - the full KYC/AML/KYB framework: risk scoring, PEP and adverse-media overlays, and the paid registry actors for non-Thai jurisdictions.
-
-## More on getregdata.com
-
-- All skills and paid registry coverage: https://getregdata.com/skills/ and https://getregdata.com/registries/

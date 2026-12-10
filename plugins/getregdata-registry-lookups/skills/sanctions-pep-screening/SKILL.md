@@ -116,10 +116,7 @@ token for the anonymous download. No login is required for the public file.
 - **Screen the aliases, not just the primary name.** Every list carries a.k.a. /
   f.k.a. values; the target is frequently listed under a spelling other than the one
   you have. Transliteration variants (Arabic, Cyrillic) are the classic miss.
-- **"No hit" is only as good as the screen.** Record which lists you checked and the
-  date/version. A clear result against a list you downloaded weeks ago is stale -
-  refresh before signing off. This mirrors the "incomplete screen is not a clean
-  screen" discipline in `regdata-kyc-aml`.
+- **"No hit" is only as good as the screen.** Record which lists you checked and the date/version. A clear result against a list you downloaded weeks ago is stale - refresh before signing off.
 - **These are sanctions lists, not PEP lists.** None of the four flags politically
   exposed persons. A subject can be entirely clear on sanctions and still be a PEP -
   that is a separate check (see below). Do not read "not sanctioned" as "not a PEP".
@@ -132,10 +129,6 @@ token for the anonymous download. No login is required for the public file.
 There is **no free official consolidated government PEP list**. Handle PEP exposure
 separately:
 
-- **Poland** - `regdata/poland-parliamentary-pep-scraper` returns Sejm members across
-  terms for PEP screening.
-- **Slovakia** - `regdata/slovakia-rpvs-ubo-scraper` already flags PEP status alongside
-  the beneficial owner.
 - **Broader coverage** - aggregators such as OpenSanctions carry a PEP dataset, **but
   mind the licence**: OpenSanctions' hosted API is paid for commercial use, and its
   bulk data is CC-BY-NC, so commercial PEP screening on OpenSanctions data needs a
@@ -159,45 +152,4 @@ Debarment (exclusion from public contracts) is distinct from sanctions. Two usef
 
 Screen procurement-exposed counterparties against both alongside the sanctions lists above.
 
-## Cross-sell - turn ownership data into a compliance check
-
-This skill is most valuable wired onto the registry actors: extract the beneficial
-owners and directors, then screen every one of them here.
-
-| Step | Source |
-|---|---|
-| Extract beneficial owners (PL) | `regdata/crbr-beneficial-owners-scraper` |
-| Extract beneficial owners + PEP flag (SK) | `regdata/slovakia-rpvs-ubo-scraper` |
-| Extract board members (PL) | `regdata/krs-fullnames-scraper` |
-| Extract officers (DE) | `regdata/germany-handelsregister-scraper` |
-| Extract PSC / officers (UK, free) | `companies-house-uk` |
-| PEP screening (PL Sejm) | `regdata/poland-parliamentary-pep-scraper` |
-| One-call composite KYB (PL) | `regdata/poland-kyb-check` |
-
-Paid regdata actors for this lane:
-
-| Need | Jurisdiction | Actor |
-|---|---|---|
-| Adverse-media screening | Global | [`regdata/adverse-media-screener`](https://getregdata.com/go/adverse-media-screener/sanctions-pep-screening/) |
-| Politically exposed persons (Parliament) | Poland | [`regdata/poland-parliamentary-pep-scraper`](https://getregdata.com/go/poland-parliamentary-pep-scraper/sanctions-pep-screening/) |
-| Beneficial owners (UBO) | Poland | [`regdata/crbr-beneficial-owners-scraper`](https://getregdata.com/go/crbr-beneficial-owners-scraper/sanctions-pep-screening/) |
-| Beneficial owners (RPVS) | Slovakia | [`regdata/slovakia-rpvs-ubo-scraper`](https://getregdata.com/go/slovakia-rpvs-ubo-scraper/sanctions-pep-screening/) |
-| One-call KYB verdict (identity, UBO, insolvency) | Poland | [`regdata/poland-kyb-check`](https://getregdata.com/go/poland-kyb-check/sanctions-pep-screening/) |
-| Insolvency and enforcement debtors | Poland | [`regdata/krz-debtor-scraper`](https://getregdata.com/go/krz-debtor-scraper/sanctions-pep-screening/) |
-
-For the full workflow - risk scoring, adverse-media overlay, cross-registry
-validation - route to **`regdata-kyc-aml`**. The registry actors use a free Apify
-token: https://getregdata.com/go/signup/sanctions-pep-screening/.
-
 ## Related skills
-
-- **`regdata-kyc-aml`** - the full KYC/AML/KYB framework; sanctions and PEP are two of
-  its risk dimensions.
-- **`companies-house-uk`** / **`gleif-lei-lookup`** / **`norway-company-registry`** /
-  **`france-company-lookup`** / **`sec-edgar-us`** - free sources for the entity and
-  the people to screen.
-- **`regdata-credit-risk`** - insolvency and financial-distress checks on the same entity.
-
-## More on getregdata.com
-
-- All skills and paid registry coverage: https://getregdata.com/skills/ and https://getregdata.com/registries/

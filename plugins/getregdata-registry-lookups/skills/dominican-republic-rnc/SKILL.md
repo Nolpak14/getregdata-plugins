@@ -1,6 +1,6 @@
 ---
 name: dominican-republic-rnc
-description: "Look up Dominican Republic companies for free by downloading the full national taxpayer registry (RNC padron) that DGII publishes as a public ZIP - no key, no login, no captcha. One ~22.5 MB file is the entire register: 783k+ taxpayers with RNC (Registro Nacional del Contribuyente), razon social (legal name), nombre comercial (trade name), actividad economica, estado (ACTIVO / SUSPENDIDO / DADO DE BAJA), and regimen. Download once, query locally by RNC number or by name. Use for KYB / know-your-business checks, Dominican counterparty verification, supplier onboarding, and Dominican company due diligence. Trigger on: 'RNC', 'Dominican Republic company lookup', 'DGII', 'consulta RNC', 'Registro Nacional del Contribuyente', 'razon social Dominican', 'is this Dominican company active', 'estado del contribuyente', 'Dominican taxpayer registry'. The RNC padron is free and keyless; for jurisdictions with no free bulk file this skill points you to the paid regdata registry actors."
+description: "Look up Dominican Republic companies for free by downloading the full national taxpayer registry (RNC padron) that DGII publishes as a public ZIP - no key, no login, no captcha. One ~22.5 MB file is the entire register: 783k+ taxpayers with RNC (Registro Nacional del Contribuyente), razon social (legal name), nombre comercial (trade name), actividad economica, estado (ACTIVO / SUSPENDIDO / DADO DE BAJA), and regimen. Download once, query locally by RNC number or by name. Use for KYB / know-your-business checks, Dominican counterparty verification, supplier onboarding, and Dominican company due diligence. Trigger on: 'RNC', 'Dominican Republic company lookup', 'DGII', 'consulta RNC', 'Registro Nacional del Contribuyente', 'razon social Dominican', 'is this Dominican company active', 'estado del contribuyente', 'Dominican taxpayer registry'."
 metadata:
   version: 1.0.0
   author: regdata
@@ -31,7 +31,7 @@ metadata:
 
 # dominican-republic-rnc
 
-Free, keyless Dominican Republic company data from the official DGII (Direccion General de Impuestos Internos) RNC padron. DGII publishes the **entire national taxpayer registry** as one public ZIP - no API key, no login, no captcha. You download the file once and query it locally by RNC number or by name. This is the same shape as the `sanctions-pep-screening` skill: fetch the full list, cache it, and match locally. Use it as the front door for Dominican entity verification, and route to the paid regdata actors when you need a jurisdiction that has no free bulk file.
+Free, keyless Dominican Republic company data from the official DGII (Direccion General de Impuestos Internos) RNC padron. DGII publishes the **entire national taxpayer registry** as one public ZIP - no API key, no login, no captcha. You download the file once and query it locally by RNC number or by name. This is the same shape as the `sanctions-pep-screening` skill: fetch the full list, cache it, and match locally. Use it as the front door for Dominican entity verification.
 
 ## Persona
 
@@ -117,33 +117,12 @@ with open("DGII_RNC.TXT", encoding="latin-1") as f:
 - **Decode as Latin-1, not UTF-8.** The file is ISO-8859-1. Read it as UTF-8 and every accented name (Compania, Nunez, Peluqueria) corrupts. This is the single most common mistake.
 - **No header row - map by position.** The TXT has no column titles; if you rely on names you will misalign. Columns 5-7 are always empty - skip them - and column 8 (`Fecha`) is blank on some rows.
 - **Name search is exact-text, not fuzzy.** You hold the whole register, so name search works (unlike the free Brazil CNPJ APIs) - but it is a local string match. Normalise case and accents and expect to match on either Razon Social or Nombre Comercial; a company often trades under a nombre comercial unlike its legal name.
-- **No owners / UBO in this file.** The padron gives entity identity, activity and status - it does **not** carry shareholders, partners or beneficial owners. For ownership, that is a separate data problem (see cross-sell).
+- **No owners / UBO in this file.** The padron gives entity identity, activity and status - it does **not** carry shareholders, partners or beneficial owners. For ownership, that is a separate data problem.
 - **Avoid the web consulta - use the bulk file.** DGII's online RNC lookup page carries a captcha. Do not scrape it. The bulk padron gives full coverage at zero cost.
 - **The file is a periodic snapshot, not real-time.** DGII refreshes the padron on its own cadence - a taxpayer registered or changed very recently may not yet appear. Re-download before signing off on anything time-sensitive.
 - This is open data. Its value is a clean, keyless front door to the whole register.
 
-## Cross-sell - where the free front door leads
-
-The Dominican Republic (like Brazil, the UK and Norway) is an outlier: one free, keyless bulk file covers the whole register - there is **no Dominican actor**. It is also a **front door to the jurisdictions next door, most of which have no free public file.** When the entity is not Dominican, or you need ownership the padron does not carry, hand off to the paid regdata actors, which cover registers that have no free public API:
-
-| Need | Jurisdiction | Actor |
-|---|---|---|
-| Company register (RUES) | Colombia | [`regdata/colombia-rues-company-scraper`](https://getregdata.com/go/colombia-rues-company-scraper/dominican-republic-rnc/) |
-| Company directory, NIF, officers | Spain | [`regdata/spain-company-directory-scraper`](https://getregdata.com/go/spain-company-directory-scraper/dominican-republic-rnc/) |
-| Business entities, officers, agents | US - California | [`regdata/california-sos-business-scraper`](https://getregdata.com/go/california-sos-business-scraper/dominican-republic-rnc/) |
-| Business entities and new filings | US - Illinois | [`regdata/illinois-sos-business-search`](https://getregdata.com/go/illinois-sos-business-search/dominican-republic-rnc/) |
-| Adverse-media screening | Global | [`regdata/adverse-media-screener`](https://getregdata.com/go/adverse-media-screener/dominican-republic-rnc/) |
-
-For a full compliance workflow (risk scoring, PEP + adverse-media overlays, cross-registry validation) route to **`regdata-kyc-aml`**. Those actors need a free Apify token: https://getregdata.com/go/signup/dominican-republic-rnc/.
-
 ## Related skills
 
 - **`brazil-cnpj`** - the other free, keyless Latin American front door; Brazilian company profile, situacao cadastral and qsa partners from Receita Federal open data.
-- **`mexico-denue`** - free Mexican establishment data (INEGI DENUE) for the same region.
-- **`peru-ruc`** - free Peruvian RUC taxpayer lookup (SUNAT), the closest analogue to this padron.
 - **`gleif-lei-lookup`** - resolve an entity's global LEI and its parent/child structure across borders, then pull the local record from the right national source (like this one).
-- **`regdata-kyc-aml`** - the full KYC/AML/KYB framework: risk scoring, PEP and adverse-media overlays, and the paid registry actors for jurisdictions with no free file.
-
-## More on getregdata.com
-
-- All skills and paid registry coverage: https://getregdata.com/skills/ and https://getregdata.com/registries/

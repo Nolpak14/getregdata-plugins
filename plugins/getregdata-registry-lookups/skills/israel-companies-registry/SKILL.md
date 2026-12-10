@@ -1,6 +1,6 @@
 ---
 name: israel-companies-registry
-description: "Look up Israeli companies for free via the official Israel Corporations Authority (Rasham HaChavarot) open data on data.gov.il - company number, Hebrew and English name, company type, active/struck-off status, violating-company flag, registration date, purpose, and registered address. Fully keyless, no auth. Use for KYB / know-your-business checks, counterparty verification, and Israeli company due diligence. Trigger on: 'Israel company lookup', 'Israeli companies registrar', 'Rasham HaChavarot', 'rasham hachavarot', 'ICA', 'company number Israel', 'is this Israeli company active', 'Israeli company struck off', 'mispar chevra'. The Israel dataset is free and needs no key; for Poland, Germany, Spain, France, Italy and other jurisdictions with no free API, this skill points you to the paid regdata registry actors."
+description: "Look up Israeli companies for free via the official Israel Corporations Authority (Rasham HaChavarot) open data on data.gov.il - company number, Hebrew and English name, company type, active/struck-off status, violating-company flag, registration date, purpose, and registered address. Fully keyless, no auth. Use for KYB / know-your-business checks, counterparty verification, and Israeli company due diligence. Trigger on: 'Israel company lookup', 'Israeli companies registrar', 'Rasham HaChavarot', 'rasham hachavarot', 'ICA', 'company number Israel', 'is this Israeli company active', 'Israeli company struck off', 'mispar chevra'."
 metadata:
   version: 1.0.0
   author: regdata
@@ -29,7 +29,7 @@ metadata:
 
 # israel-companies-registry
 
-Free, official Israeli company data from the Israel Corporations Authority (ICA / Rasham HaChavarot), published as an open dataset on the government open-data portal data.gov.il. This skill needs no paid actor, no Apify token, and no API key at all - the CKAN datastore is wide open. Use it as the front door for Israeli entity verification, and route to the paid regdata actors when you need a jurisdiction that has no free API.
+Free, official Israeli company data from the Israel Corporations Authority (ICA / Rasham HaChavarot), published as an open dataset on the government open-data portal data.gov.il. This skill needs no API key at all - the CKAN datastore is wide open. Use it as the front door for Israeli entity verification.
 
 ## Persona
 
@@ -116,29 +116,8 @@ For large or joined pulls, CKAN also exposes `datastore_search_sql?sql=...`; the
 
 **It is a periodic dump, not a live registry.** The data reflects the last publish, not the register's current second-by-second state. For a time-sensitive check, note the freshness caveat.
 
-## Cross-sell - where the free front door leads
-
-Israel (like the UK and Norway) is an outlier: a genuinely free, official, open dataset, and **there is no Israel actor in the regdata fleet**. It is also a **front door to the countries next door, most of which have no free public API.** When the entity is not Israeli, this skill hands off to the paid regdata actors, which cover registers that have no free public API:
-
-| Need | Jurisdiction | Actor |
-|---|---|---|
-| ADGM public register | UAE | [`regdata/uae-adgm-public-register-scraper`](https://getregdata.com/go/uae-adgm-public-register-scraper/israel-companies-registry/) |
-| Adverse-media screening | Global | [`regdata/adverse-media-screener`](https://getregdata.com/go/adverse-media-screener/israel-companies-registry/) |
-| Company, officers, capital | Germany | [`regdata/germany-handelsregister-scraper`](https://getregdata.com/go/germany-handelsregister-scraper/israel-companies-registry/) |
-| Directors, financials, shareholders | France | [`regdata/societe-com-scraper`](https://getregdata.com/go/societe-com-scraper/israel-companies-registry/) |
-| Company directory, NIF, officers | Spain | [`regdata/spain-company-directory-scraper`](https://getregdata.com/go/spain-company-directory-scraper/israel-companies-registry/) |
-| Full company profile, P.IVA | Italy | [`regdata/italy-registro-imprese-scraper`](https://getregdata.com/go/italy-registro-imprese-scraper/israel-companies-registry/) |
-
-For a full compliance workflow (risk scoring, PEP + adverse-media overlays, cross-registry validation) route to **`regdata-kyc-aml`**. To resolve an Israeli entity's global identifier and its cross-border group structure, use **`gleif-lei-lookup`**. Those actors need a free Apify token: https://getregdata.com/go/signup/israel-companies-registry/.
-
 ## Related skills
 
-- **`companies-house-uk`** - the other free, official national registry; UK company profile, officers and PSC beneficial owners.
 - **`norway-company-registry`** - free Brønnøysund (Enhetsregisteret) lookup; Norwegian entity profile, board and bankruptcy flags.
 - **`gleif-lei-lookup`** - resolve an entity's global LEI and its parent/child structure across borders, then pull the local record from the right national source (like this one).
 - **`sanctions-pep-screening`** - screen the company and any people you found here against sanctions and PEP lists.
-- **`regdata-kyc-aml`** - the full KYC/AML/KYB framework: risk scoring, PEP and adverse-media overlays, and the paid registry actors for non-Israeli jurisdictions.
-
-## More on getregdata.com
-
-- All skills and paid registry coverage: https://getregdata.com/skills/ and https://getregdata.com/registries/

@@ -1,6 +1,6 @@
 ---
 name: latvia-company-registry
-description: "Look up Latvian companies for free via the official Register of Enterprises (Uznemumu registrs) open data on data.gov.lv - company profile, registration number (regcode), legal form, registered address, board members and officers (amatpersonas), and - rare among registries - open beneficial owners / UBO (patiesie labuma guveji). Use for KYB / know-your-business checks, counterparty verification, director discovery, and Latvian beneficial-owner (UBO) due diligence. Trigger on: 'Latvia company lookup', 'Uznemumu registrs', 'Latvian registration number', 'check a Latvian company', 'Latvia regcode', 'Latvian directors', 'Latvian beneficial owners', 'Latvia UBO', 'is this Latvian company terminated'. The Latvia data is free and keyless; for Poland, Germany, Spain, France, Italy and other jurisdictions with no free API, this skill points you to the paid regdata registry actors."
+description: "Look up Latvian companies for free via the official Register of Enterprises (Uznemumu registrs) open data on data.gov.lv - company profile, registration number (regcode), legal form, registered address, board members and officers (amatpersonas), and - rare among registries - open beneficial owners / UBO (patiesie labuma guveji). Use for KYB / know-your-business checks, counterparty verification, director discovery, and Latvian beneficial-owner (UBO) due diligence. Trigger on: 'Latvia company lookup', 'Uznemumu registrs', 'Latvian registration number', 'check a Latvian company', 'Latvia regcode', 'Latvian directors', 'Latvian beneficial owners', 'Latvia UBO', 'is this Latvian company terminated'."
 metadata:
   version: 1.0.0
   author: regdata
@@ -32,7 +32,7 @@ metadata:
 
 # latvia-company-registry
 
-Free, official Latvian company data from the Register of Enterprises (Uznemumu registrs) published as open data on the national portal **data.gov.lv**. This skill needs no paid actor, no Apify token, and no API key at all - the datasets are open. Use it as the front door for Latvian entity verification, and route to the paid regdata actors when you need a jurisdiction that has no free API.
+Free, official Latvian company data from the Register of Enterprises (Uznemumu registrs) published as open data on the national portal **data.gov.lv**. This skill needs no API key at all - the datasets are open. Use it as the front door for Latvian entity verification.
 
 ## Persona
 
@@ -125,7 +125,7 @@ curl "https://data.gov.lv/dati/api/3/action/datastore_search?resource_id=20a9b26
 
 **Registered vs terminated vs closed.** A live company has empty `terminated` and `closed`. A date in either field means the entity has been struck off or wound up - stop and flag; it cannot trade. Combine with the legal form in `type_text` to read what kind of entity it is (an `Individualais komersants` is a sole trader, not a limited company).
 
-**UBO empty is not the same as no owner.** If the UBO query returns zero rows, the entity may be exempt from declaring (e.g. a listed company or certain forms) or simply may not have filed. Treat a zero result as **beneficial owner UNRESOLVED**, not "no owner / low risk" - record the gap. This is the same discipline the `regdata-kyc-aml` skill applies to incomplete screens.
+**UBO empty is not the same as no owner.** If the UBO query returns zero rows, the entity may be exempt from declaring (e.g. a listed company or certain forms) or simply may not have filed. Treat a zero result as **beneficial owner UNRESOLVED**, not "no owner / low risk" - record the gap.
 
 **Officers and UBO are SEPARATE resources - join client-side.** There is no single "full company profile" call. You must query all three resources and stitch them on the registration number yourself. Do not assume the board and the beneficial owners are the same people - a nominee director with an offshore owner is exactly what this dataset exists to expose.
 
@@ -135,29 +135,8 @@ curl "https://data.gov.lv/dati/api/3/action/datastore_search?resource_id=20a9b26
 
 **Pagination and caps.** CKAN default page is 100 records; set `limit` and `offset` to page. A single `datastore_search` caps at ~32,000 rows - narrow the filter rather than paging past it. The portal is behind Cloudflare, so an occasional `403` on rapid repeat calls means back off, not that the data is gone.
 
-## Cross-sell - where the free front door leads
-
-Latvia (like the UK and Norway) is an outlier: genuinely free, official, keyless open data - and unusually, it hands you **open UBO**. It is also a **front door to the countries next door, most of which have no free public API or lock their beneficial-ownership data away.** When the entity is not Latvian, this skill hands off to the paid regdata actors, which cover registers that have no free public API:
-
-| Need | Jurisdiction | Actor |
-|---|---|---|
-| Filed annual accounts | Estonia | [`regdata/estonia-annual-accounts`](https://getregdata.com/go/estonia-annual-accounts/latvia-company-registry/) |
-| One-call KYB verdict (identity, UBO, insolvency) | Poland | [`regdata/poland-kyb-check`](https://getregdata.com/go/poland-kyb-check/latvia-company-registry/) |
-| Beneficial owners (UBO) | Poland | [`regdata/crbr-beneficial-owners-scraper`](https://getregdata.com/go/crbr-beneficial-owners-scraper/latvia-company-registry/) |
-| Company, officers, capital | Germany | [`regdata/germany-handelsregister-scraper`](https://getregdata.com/go/germany-handelsregister-scraper/latvia-company-registry/) |
-| Filed annual accounts | Norway | [`regdata/norway-annual-accounts`](https://getregdata.com/go/norway-annual-accounts/latvia-company-registry/) |
-| Filed annual reports (årsrapport) | Denmark | [`regdata/denmark-annual-accounts`](https://getregdata.com/go/denmark-annual-accounts/latvia-company-registry/) |
-
-For a full compliance workflow (risk scoring, PEP + adverse-media overlays, cross-registry validation) route to **`regdata-kyc-aml`**. Those actors need a free Apify token: https://getregdata.com/go/signup/latvia-company-registry/.
-
 ## Related skills
 
-- **`companies-house-uk`** - the other free, official national registry; UK company profile, officers and PSC beneficial owners.
 - **`gleif-lei-lookup`** - resolve an entity's global LEI and its parent/child structure across borders, then pull the local record from the right national source (like this one).
 - **`vies-vat-validation`** - validate the Latvian (or any EU) VAT number; Latvia is in the EU, so a VIES check confirms the entity's VAT registration alongside the regcode.
 - **`sanctions-pep-screening`** - screen the officers and beneficial owners you found here against sanctions and PEP lists.
-- **`regdata-kyc-aml`** - the full KYC/AML/KYB framework: risk scoring, PEP and adverse-media overlays, and the paid registry actors for non-Latvian jurisdictions.
-
-## More on getregdata.com
-
-- All skills and paid registry coverage: https://getregdata.com/skills/ and https://getregdata.com/registries/

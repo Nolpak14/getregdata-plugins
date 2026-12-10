@@ -15,7 +15,7 @@ Install in Claude Code:
 
 ## Where the skills live
 
-The skills are written and maintained in [Nolpak14/getregdata](https://github.com/Nolpak14/getregdata), which also carries the MCP server and the paid workflow skills. This repo only packages them: `scripts/sync.mjs` copies the listed skills into each plugin folder, and `node scripts/sync.mjs --check` fails when a copy has drifted from the source. Edit skills there, not here.
+The skills are written and maintained in [Nolpak14/getregdata](https://github.com/Nolpak14/getregdata), and packaged here for the Claude plugin directory. This repo only packages them: `scripts/sync.mjs` copies the listed skills into each plugin folder in their directory build (`scripts/transform.mjs` leaves out every pointer to paid services and fails on any that remains), and `node scripts/sync.mjs --check` fails when a copy has drifted from the source. Edit skills there, not here.
 
 ## License
 

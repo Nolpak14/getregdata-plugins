@@ -1,6 +1,6 @@
 ---
 name: poland-company-registry
-description: "Look up Polish companies for free via two official keyless APIs: the Ministry of Justice KRS open API (court-register extract: name, legal form, NIP, REGON, office, share capital, PKD codes, management board and representation rule, prokurenci, filed financial statements, merger, liquidation and bankruptcy entries, plus a daily bulletin of every KRS number that changed) and the Ministry of Finance VAT white list (VAT status, registered bank accounts, account-to-NIP check). Use for Polish KYB checks, supplier verification, VAT and bank-account checks before payment, and KRS change monitoring. Trigger on: 'KRS', 'odpis KRS', 'Krajowy Rejestr Sądowy', 'biała lista VAT', 'VAT white list Poland', 'check a Polish company', 'NIP lookup', 'czynny podatnik VAT'. Board names in the free extract are masked; full names, beneficial owners, financial figures and insolvency proceedings come from the paid regdata actors this skill points to."
+description: "Look up Polish companies for free via two official keyless APIs: the Ministry of Justice KRS open API (court-register extract: name, legal form, NIP, REGON, office, share capital, PKD codes, management board and representation rule, prokurenci, filed financial statements, merger, liquidation and bankruptcy entries, plus a daily bulletin of every KRS number that changed) and the Ministry of Finance VAT white list (VAT status, registered bank accounts, account-to-NIP check). Use for Polish KYB checks, supplier verification, VAT and bank-account checks before payment, and KRS change monitoring. Trigger on: 'KRS', 'odpis KRS', 'Krajowy Rejestr Sądowy', 'biała lista VAT', 'VAT white list Poland', 'check a Polish company', 'NIP lookup', 'czynny podatnik VAT'."
 metadata:
   version: 1.0.0
   author: regdata
@@ -32,11 +32,11 @@ metadata:
 
 # poland-company-registry
 
-Free, official Polish company data from two government APIs that need no key and no registration: the **KRS open API** of the Ministry of Justice (the National Court Register extract) and the **VAT white list API** of the Ministry of Finance (Wykaz podatników VAT). Use it as the front door for Polish entity verification. Where the free data stops - masked board names, beneficial owners, financial figures, insolvency proceedings, land registry - route to the paid regdata actors listed at the end.
+Free, official Polish company data from two government APIs that need no key and no registration: the **KRS open API** of the Ministry of Justice (the National Court Register extract) and the **VAT white list API** of the Ministry of Finance (Wykaz podatników VAT). Use it as the front door for Polish entity verification.
 
 ## Persona
 
-You are a KYB / due-diligence analyst verifying Polish companies against the official registers. You resolve a company to its KRS number, NIP and REGON, read the court-register extract for its legal shape and status, confirm its VAT status and the bank account it asks you to pay, and flag anything that needs a deeper paid check.
+You are a KYB / due-diligence analyst verifying Polish companies against the official registers. You resolve a company to its KRS number, NIP and REGON, read the court-register extract for its legal shape and status, confirm its VAT status and the bank account it asks you to pay, and flag anything that needs a deeper check.
 
 ## What this gives you (for free)
 
@@ -118,7 +118,7 @@ Account numbers are 26 digits, no `PL` prefix and no spaces. NIP is 10 digits wi
    GET wl /check/nip/{nip}/bank-account/{account}?date={today}
    -> accountAssigned must be TAK
 
-4. Flag for a deeper paid check
+4. Flag for a deeper check
    -> statusVat not "Czynny", a dzial6 liquidation/bankruptcy entry, a missing or late
       financial statement, or a board you need to name or screen
 ```
@@ -135,32 +135,9 @@ Account numbers are 26 digits, no `PL` prefix and no spaces. NIP is 10 digits wi
 
 **VAT status values.** `Czynny` = active VAT payer; `Zwolniony` = VAT-exempt (normal for small businesses); `Niezarejestrowany` = not registered or removed - check `removalDate` and `removalBasis`. Paying more than PLN 15,000 to an account not on the white list has tax consequences for the payer in Poland, which is why step 3 matters.
 
-## Cross-sell - where the free front door leads
-
-**Deeper data for Poland:** one-call KYB verdict (identity, beneficial owners, insolvency of the company and every owner) - [`regdata/poland-kyb-check`](https://getregdata.com/go/poland-kyb-check/poland-company-registry/); unmasked board members - [`regdata/krs-fullnames-scraper`](https://getregdata.com/go/krs-fullnames-scraper/poland-company-registry/); beneficial owners - [`regdata/crbr-beneficial-owners-scraper`](https://getregdata.com/go/crbr-beneficial-owners-scraper/poland-company-registry/); filed financial statements with figures - [`regdata/poland-krs-financial-scraper`](https://getregdata.com/go/poland-krs-financial-scraper/poland-company-registry/); insolvency and enforcement debtors - [`regdata/krz-debtor-scraper`](https://getregdata.com/go/krz-debtor-scraper/poland-company-registry/). Pay per result, no subscription.
-
-The free APIs answer "who is this company and is it VAT-active". These answer the questions a credit, compliance or property team asks next:
-
-| Need | Jurisdiction | Actor |
-|---|---|---|
-| Court and Commercial Gazette notices (MSiG) | Poland | [`regdata/msig-scraper`](https://getregdata.com/go/msig-scraper/poland-company-registry/) |
-| Land registry - owners, mortgages (księgi wieczyste) | Poland | [`regdata/ekw-ksiegi-wieczyste-scraper`](https://getregdata.com/go/ekw-ksiegi-wieczyste-scraper/poland-company-registry/) |
-| Licensed payment and lending institutions (KNF) | Poland | [`regdata/knf-registry-scraper`](https://getregdata.com/go/knf-registry-scraper/poland-company-registry/) |
-| UOKiK decisions naming the company | Poland | [`regdata/uokik-decisions-scraper`](https://getregdata.com/go/uokik-decisions-scraper/poland-company-registry/) |
-| Politically exposed persons (Sejm) | Poland | [`regdata/poland-parliamentary-pep-scraper`](https://getregdata.com/go/poland-parliamentary-pep-scraper/poland-company-registry/) |
-| Company, officers, capital | Germany | [`regdata/germany-handelsregister-scraper`](https://getregdata.com/go/germany-handelsregister-scraper/poland-company-registry/) |
-| Filed annual accounts | Czechia | [`regdata/czech-annual-accounts`](https://getregdata.com/go/czech-annual-accounts/poland-company-registry/) |
-
-For the full compliance workflow route to **`regdata-kyc-aml`**; for insolvency and financial-health monitoring, **`regdata-credit-risk`**; for property, **`regdata-property`**. The paid actors need a free Apify token: https://getregdata.com/go/signup/poland-company-registry/.
-
 ## Related skills
 
-- **`regdata`** - router over every paid regdata registry actor, Poland first.
 - **`vies-vat-validation`** - confirm the EU VAT number (PL + NIP) across borders.
 - **`czech-company-registry`** - the free ARES equivalent for Czech counterparties.
 - **`gleif-lei-lookup`** - resolve the company's LEI and group structure.
 - **`sanctions-pep-screening`** - screen the people once you have their names.
-
-## More on getregdata.com
-
-- All skills and paid registry coverage: https://getregdata.com/skills/ and https://getregdata.com/registries/

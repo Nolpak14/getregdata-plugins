@@ -37,7 +37,7 @@ Free company lookups for Claude, straight from official government registers. Ev
 
 The skills are instructions only. Claude calls the official API named in each skill from your session; nothing is routed through getregdata and the plugin stores nothing. Each skill also explains the source's limits - for example that the Polish KRS extract masks board members' names, or that a VIES "invalid" can be a temporary member-state outage.
 
-Where a free register stops (beneficial owners, unmasked board names, financial figures, insolvency proceedings, land registry), a skill names the paid getregdata registry actors that cover it and links to them through getregdata.com. Using those is optional and separate from this plugin.
+Where a free register stops (beneficial owners, unmasked board names, financial figures, insolvency proceedings), the skill says so, so Claude reports the gap instead of guessing.
 
 ## Install
 
@@ -48,7 +48,7 @@ In Claude Code:
 /plugin install getregdata-registry-lookups@getregdata-plugins
 ```
 
-The same skills are maintained at [github.com/Nolpak14/getregdata](https://github.com/Nolpak14/getregdata). More on [getregdata.com/skills](https://getregdata.com/skills/).
+Published by [getregdata](https://getregdata.com). Source: [github.com/Nolpak14/getregdata-plugins](https://github.com/Nolpak14/getregdata-plugins).
 
 ## License
 

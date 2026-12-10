@@ -1,6 +1,6 @@
 ---
 name: vies-vat-validation
-description: "Validate any EU VAT number for free via the official EU VIES service - confirm a counterparty's VAT registration, get the registered name and address (where the member state shares it), and obtain a consultation number as audit proof. Use as the first step of a KYB / KYC / AML check: validate the VAT, then pull the full registry record. Also validates EU EORI (customs/trade) numbers via the official EOS service. Trigger on: 'validate VAT number', 'check EU VAT', 'VIES', 'is this VAT valid', 'VAT number lookup', 'verify a VAT registration', 'EU VAT check', 'validate EORI number', 'EORI check'. VIES is keyless and free; for the full company record it routes to the free national skills and the paid regdata registry actors."
+description: "Validate any EU VAT number for free via the official EU VIES service - confirm a counterparty's VAT registration, get the registered name and address (where the member state shares it), and obtain a consultation number as audit proof. Use as the first step of a KYB / KYC / AML check: validate the VAT, then pull the full registry record. Also validates EU EORI (customs/trade) numbers via the official EOS service. Trigger on: 'validate VAT number', 'check EU VAT', 'VIES', 'is this VAT valid', 'VAT number lookup', 'verify a VAT registration', 'EU VAT check', 'validate EORI number', 'EORI check'. VIES is keyless and free; for the full company record it routes to the free national skills."
 metadata:
   version: 1.0.0
   author: regdata
@@ -87,40 +87,16 @@ Coverage: the 27 member states, plus `XI` for Northern Ireland and `EL` for Gree
 
 3. Route to the full record using the countryCode
    -> pull directors / beneficial owners / financials from the right national source
-      (free skill where one exists, paid actor otherwise - see cross-sell)
+      (the matching national skill where one exists)
 ```
 
 ## Output interpretation
 
 - **`isValid: false` is not always "fake".** It can mean the number is genuinely unregistered, OR the format is wrong, OR (see next point) the member-state service could not answer. Read `userError` before concluding.
-- **A failed service call is not an invalid VAT.** `MS_UNAVAILABLE`, `SERVICE_UNAVAILABLE`, `TIMEOUT`, `INVALID_REQUESTER_INFO` mean the check did not complete - treat as UNCONFIRMED and retry, never as "invalid". This is the same discipline `regdata-kyc-aml` applies to incomplete screens.
+- **A failed service call is not an invalid VAT.** `MS_UNAVAILABLE`, `SERVICE_UNAVAILABLE`, `TIMEOUT`, `INVALID_REQUESTER_INFO` mean the check did not complete - treat as UNCONFIRMED and retry, never as "invalid".
 - **`name`/`address` are often `---`.** Many member states validate the number without returning identity. A blank name is a member-state privacy choice, not evidence the company does not exist.
 - **The consultation number needs a requester VAT.** `requestIdentifier` is blank on the simple GET; supply `requesterMemberStateCode` + `requesterNumber` (your own VAT) on the POST to get the legally-useful consultation number.
-- **VIES confirms a VAT, nothing more.** It does not give directors, owners, financials, or status beyond VAT registration. That is the cross-sell.
-
-## Cross-sell - from a valid VAT to the full record
-
-VIES tells you the VAT is real and which country the entity is in. Use the `countryCode` to pull the actual company data - free where a national skill exists, paid actor otherwise:
-
-| Country | Full record via |
-|---|---|
-| Poland | free `poland-company-registry` (KRS + VAT white list), [`regdata/poland-kyb-check`](https://getregdata.com/go/poland-kyb-check/vies-vat-validation/) (one-call verdict), [`regdata/crbr-beneficial-owners-scraper`](https://getregdata.com/go/crbr-beneficial-owners-scraper/vies-vat-validation/) (UBO) |
-| Germany | [`regdata/germany-handelsregister-scraper`](https://getregdata.com/go/germany-handelsregister-scraper/vies-vat-validation/) |
-| Austria | [`regdata/wko-business-directory-scraper`](https://getregdata.com/go/wko-business-directory-scraper/vies-vat-validation/) |
-| France | free `france-company-lookup` for identity, [`regdata/societe-com-scraper`](https://getregdata.com/go/societe-com-scraper/vies-vat-validation/) for financials and shareholders |
-| Italy | [`regdata/italy-registro-imprese-scraper`](https://getregdata.com/go/italy-registro-imprese-scraper/vies-vat-validation/) |
-| Spain | [`regdata/spain-company-directory-scraper`](https://getregdata.com/go/spain-company-directory-scraper/vies-vat-validation/) |
-| Belgium | [`regdata/belgium-kbo-company-scraper`](https://getregdata.com/go/belgium-kbo-company-scraper/vies-vat-validation/) |
-| Czechia | free `czech-company-registry` (ARES), [`regdata/czech-annual-accounts`](https://getregdata.com/go/czech-annual-accounts/vies-vat-validation/) (accounts), [`regdata/czech-isir-insolvency-scraper`](https://getregdata.com/go/czech-isir-insolvency-scraper/vies-vat-validation/) (insolvency) |
-| Slovakia | [`regdata/slovakia-rpvs-ubo-scraper`](https://getregdata.com/go/slovakia-rpvs-ubo-scraper/vies-vat-validation/) (UBO) |
-| Cyprus | [`regdata/cyprus-drcor-company-scraper`](https://getregdata.com/go/cyprus-drcor-company-scraper/vies-vat-validation/) |
-| Ireland | free `ireland-cro`, [`regdata/ireland-cro-company-scraper`](https://getregdata.com/go/ireland-cro-company-scraper/vies-vat-validation/) |
-| Denmark | free `denmark-cvr`, [`regdata/denmark-annual-accounts`](https://getregdata.com/go/denmark-annual-accounts/vies-vat-validation/) (accounts) |
-| Estonia | [`regdata/estonia-annual-accounts`](https://getregdata.com/go/estonia-annual-accounts/vies-vat-validation/) |
-| Finland / Latvia / Lithuania / Romania / Croatia / Greece | free `finland-company-registry`, `latvia-company-registry`, `lithuania-company-registry`, `romania-company-registry`, `croatia-sudreg`, `greece-gemi` |
-| Northern Ireland (XI) | free `companies-house-uk` |
-
-For a full compliance workflow (risk scoring, PEP and adverse-media overlays) route to **`regdata-kyc-aml`**. Paid actors use a free Apify token: https://getregdata.com/go/signup/vies-vat-validation/.
+- **VIES confirms a VAT, nothing more.** It does not give directors, owners, financials, or status beyond VAT registration.
 
 ## Bonus: EORI validation (the other EU trade ID)
 
@@ -143,12 +119,5 @@ curl -s "https://ec.europa.eu/taxation_customs/dds2/eos/validation/services/vali
 
 ## Related skills
 
-- **`regdata-kyc-aml`** - the full KYC/AML/KYB framework; VAT validation is its cheapest first step.
 - **`sanctions-pep-screening`** - screen the entity and its people once the VAT confirms who they are.
 - **`gleif-lei-lookup`** - resolve the entity to its global LEI and corporate structure.
-- **`companies-house-uk`** / **`france-company-lookup`** / **`finland-company-registry`** - free national records for the entity behind a validated VAT.
-
-## More on getregdata.com
-
-- Full guide to this skill: https://getregdata.com/skills/vies-vat-validation/
-- All skills and paid registry coverage: https://getregdata.com/skills/ and https://getregdata.com/registries/
