@@ -1,7 +1,7 @@
 {
   "name": "getregdata-registry-lookups",
-  "version": "1.1.3",
-  "description": "Free company lookups straight from official government registers - no API key, no account. Poland (KRS extract and VAT white list), Czechia (ARES), Norway, Finland, France, Latvia, Lithuania, Romania, Brazil, Costa Rica, Dominican Republic, Hong Kong, Israel, Singapore, Thailand, Vietnam and US SEC EDGAR, plus EU VAT validation, global LEI resolution, sanctions and PEP screening, offshore-leaks red flags, EU lobbying and funding, and public-procurement awards (EU TED, US federal, World Bank).",
+  "version": "1.1.4",
+  "description": "Free company lookups straight from official government registers - no API key, no account. Poland (KRS extract and VAT white list), Czechia (ARES), Norway, Finland, France, Latvia, Lithuania, Romania, Brazil, Costa Rica, Dominican Republic, Hong Kong, Israel, Singapore, Thailand, Vietnam and US SEC EDGAR, plus EU VAT validation, global LEI resolution, sanctions and PEP screening, offshore-leaks red flags, EU lobbying and funding, and public-procurement awards (EU TED, US federal, World Bank). Publisher notice: published by getregdata, which also sells paid registry data. No skill promotes getregdata, and results carry no ads or affiliate links. Where a free register stops, some skills name that register's own paid service, unaffiliated with getregdata: Singapore ACRA BizFile, Hong Kong ICRIS, Costa Rica Registro Nacional, Romania ONRC RECOM, Lithuania Registru centras extracts, Thailand DBD GDX, Brazil ReceitaWS paid tier, OpenSanctions commercial licence.",
   "author": {
     "name": "getregdata",
     "url": "https://getregdata.com"
