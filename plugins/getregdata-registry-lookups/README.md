@@ -50,7 +50,20 @@ In Claude Code:
 
 ## Publisher and promotion notice
 
-This plugin is published by getregdata (getregdata.com), which also sells paid business-registry data. The plugin does not promote it: no skill links to, recommends or mentions getregdata's paid services, and nothing the skills ask Claude to write carries advertising, sponsored content or affiliate links. Each skill points Claude only to the free official source it names; where a source is limited (for example, no beneficial owners), the skill says so and stops there.
+This plugin is published by getregdata (getregdata.com), which also sells paid business-registry data. No skill links to, recommends or mentions getregdata's own paid services, and no result carries advertising, sponsored content or affiliate links.
+
+Where a free source stops, a few skills name the **official paid service of that country's register or of the data provider**, so Claude can tell you where the missing data lives. getregdata has no affiliation with any of them and earns nothing from them:
+
+| Skill | Paid service it may mention |
+|---|---|
+| `singapore-acra` | ACRA BizFile (officers, shareholders, financials) |
+| `hong-kong-companies` | Companies Registry ICRIS Cyber Search (directors, filings) |
+| `costa-rica-hacienda` | Registro Nacional (directors, shareholders) |
+| `romania-company-registry` | ONRC RECOM certified extract |
+| `lithuania-company-registry` | Registru centras extended extracts |
+| `thailand-dbd` | DBD GDX API (some endpoints paid) |
+| `brazil-cnpj` | ReceitaWS paid tier (volume) |
+| `sanctions-pep-screening` | OpenSanctions commercial licence |
 
 Source: [github.com/Nolpak14/getregdata-plugins](https://github.com/Nolpak14/getregdata-plugins).
 

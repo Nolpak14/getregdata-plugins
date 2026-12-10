@@ -51,7 +51,7 @@ Data is U.S. government work in the public domain - free reuse, no licence fee. 
 None - no key, no registration. But the SEC **requires a declarative `User-Agent`** identifying your app and a contact email, in the format `Sample Company Name AdminContact@example.com`. A missing or empty `User-Agent` returns `403 Forbidden`. Stay under the fair-access limit of **10 requests per second** (no burst); abuse triggers a temporary IP block.
 
 ```bash
-export SEC_UA="getregdata-skill admin@example.com"
+export SEC_UA="registry-lookups-plugin admin@example.com"
 curl -H "User-Agent: $SEC_UA" \
   "https://data.sec.gov/submissions/CIK0000320193.json"
 ```

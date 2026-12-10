@@ -35,6 +35,7 @@ const REWRITES = [
   [/needs no paid actor, no Apify token, and (\*\*)?no API key/gi, 'needs $1no API key'],
   [/needs no paid actor and no Apify token - just/gi, 'needs just'],
   [/deeper paid check/gi, 'deeper check'],
+  [/getregdata-skill/g, 'registry-lookups-plugin'],
   [/,? and (?:route|routes|hand off|hands off|point|points) (?:you )?to the paid regdata[^.]*/gi, ''],
   [/ and the paid regdata (?:registry )?actors/gi, ''],
 ];
@@ -105,7 +106,7 @@ export function stripForPlugin(text, shipped) {
   }
   flush();
   // A line emptied by an inline marker leaves only whitespace; collapse it with its neighbours.
-  return out.join('\n').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').replace(/\n*$/, '\n');
+  return out.join('\n').replace(/getregdata-skill/g, 'registry-lookups-plugin').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').replace(/\n*$/, '\n');
 }
 
 const LEAKS = [

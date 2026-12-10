@@ -62,11 +62,11 @@ Base URL: `https://api.gleif.org/api/v1/` - responses are JSON:API (`application
 
 ```bash
 # name -> candidate LEIs
-curl -H 'User-Agent: getregdata-skill' \
+curl -H 'User-Agent: registry-lookups-plugin' \
   "https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalName%5D=Apple&page%5Bsize%5D=5"
 
 # LEI -> full record (note bracket params are URL-encoded: %5B = [ , %5D = ] )
-curl -H 'User-Agent: getregdata-skill' \
+curl -H 'User-Agent: registry-lookups-plugin' \
   "https://api.gleif.org/api/v1/lei-records/HWUPKR0MPOU8FGXBT394"
 ```
 
