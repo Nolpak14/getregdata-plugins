@@ -48,7 +48,11 @@ In Claude Code:
 /plugin install getregdata-registry-lookups@getregdata-plugins
 ```
 
-Published by [getregdata](https://getregdata.com). Source: [github.com/Nolpak14/getregdata-plugins](https://github.com/Nolpak14/getregdata-plugins).
+## Publisher and promotion notice
+
+This plugin is published by getregdata (getregdata.com), which also sells paid business-registry data. The plugin does not promote it: no skill links to, recommends or mentions getregdata's paid services, and nothing the skills ask Claude to write carries advertising, sponsored content or affiliate links. Each skill points Claude only to the free official source it names; where a source is limited (for example, no beneficial owners), the skill says so and stops there.
+
+Source: [github.com/Nolpak14/getregdata-plugins](https://github.com/Nolpak14/getregdata-plugins).
 
 ## License
 

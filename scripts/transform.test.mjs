@@ -122,3 +122,8 @@ test('trailing route-to-paid clause is cut, sentence kept', () => {
   const out = stripForPlugin('Use it for U.S. public-company checks, and route to the paid regdata actors when you need private US companies.\n', []);
   assert.equal(out, 'Use it for U.S. public-company checks.\n');
 });
+
+test('front-door upsell fragments are dropped', () => {
+  const out = stripForPlugin('Intro.\n\nThis is an open API. Its value is a clean, keyless front door to Hong Kong identity.\n\nThese are open APIs. Their value is a clean, keyless front door.\n\nKeep me.\n', []);
+  assert.equal(out, 'Intro.\n\nKeep me.\n');
+});

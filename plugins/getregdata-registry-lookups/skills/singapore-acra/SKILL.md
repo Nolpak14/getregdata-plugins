@@ -109,8 +109,6 @@ Results come back under `result.records[]`, with `result.total` for the match co
 
 **resource_id uses the new `d_...` scheme.** Older docs float legacy UUID resource IDs and a mix of API versions; pin the `d_3f960c10fed6145404ca7b821f263b87` resource and the **v1** `datastore_search` endpoint above. data.gov.sg has migrated API versions - do not mix v1 and v2 shapes.
 
-This is an open datastore.
-
 ## Related skills
 
 - **`norway-company-registry`** - Norway's free, keyless Brønnøysund (Enhetsregisteret) API; another clean identity front door.

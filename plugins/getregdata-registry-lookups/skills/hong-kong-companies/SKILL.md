@@ -126,8 +126,6 @@ Check for a `status` field before treating the response as records.
 
 **Refreshed daily.** The Registry updates this open dataset on a daily cadence - fresher than most national open datasets, but still not the live ICRIS register. For a time-critical status change, confirm against ICRIS.
 
-This is an open API.
-
 ## Related skills
 
 - **`singapore-acra`** - Singapore's free, keyless ACRA open dataset; another clean identity front door (name + UEN + status).

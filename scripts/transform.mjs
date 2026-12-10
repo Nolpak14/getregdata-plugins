@@ -112,6 +112,8 @@ const LEAKS = [
   // hand-offs to getregdata's own paid services
   /getregdata\.com\/go/i, /\bregdata\//i, /apify/i, /pay per (result|event|call)/i, /`regdata(-[a-z-]+)?`/i,
   /paid (actor|layer|check|regdata)/i, /deeper paid/i, /cross-sell/i,
+  // remnants of the old upsell ("the depth (and the margin) is in the paid layer below")
+  /value is a clean, keyless front door/i, /^(This is|These are) (an? )?open (API|APIs|datastore|data|government endpoint)s?\.$/i,
   // wording about getting past a site's protections
   /anti-?bot/i, /(solv|bypass|get past|clear)\w*[^.\n]{0,40}captcha|captcha[^.\n]{0,40}(solv|bypass)/i,
   /\bprox(y|ies)\b/i, /\bWAF\b/, /browser user-agent|Mozilla\//i, /residential (ip|exit)/i, /fingerprint/i,

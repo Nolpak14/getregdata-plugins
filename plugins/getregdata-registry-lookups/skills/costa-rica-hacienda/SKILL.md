@@ -111,8 +111,6 @@ Pass the cedula digits verbatim. `3101006829` (a 10-digit `3101...` cedula jurid
 
 **Spanish-language, CIIU-derived codes.** All values are Spanish. The `actividades[].codigo` values follow Costa Rica's own CIIU-derived activity scheme - map the `descripcion` for the human-readable line of business rather than assuming a global CIIU code.
 
-This is an open government endpoint - its value is a clean, keyless front door for tax-status and activity checks.
-
 ## Related skills
 
 - **`brazil-cnpj`** - another free, keyless national lookup front door (Receita Federal CNPJ open data), with the qsa[] partner list Costa Rica's tax API lacks.

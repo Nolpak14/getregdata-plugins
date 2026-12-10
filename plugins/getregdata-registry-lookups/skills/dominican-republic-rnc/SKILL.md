@@ -118,7 +118,6 @@ with zipfile.ZipFile("DGII_RNC.zip") as z, z.open("DGII_RNC.TXT") as raw:
 - **No owners / UBO in this file.** The padron gives entity identity, activity and status - it does **not** carry shareholders, partners or beneficial owners. For ownership, that is a separate data problem.
 - **Avoid the web consulta - use the bulk file.** DGII's online RNC lookup page carries a captcha. Do not scrape it. The bulk padron gives full coverage at zero cost.
 - **The file is a periodic snapshot, not real-time.** DGII refreshes the padron on its own cadence - a taxpayer registered or changed very recently may not yet appear. Re-download before signing off on anything time-sensitive.
-- This is open data. Its value is a clean, keyless front door to the whole register.
 
 ## Related skills
 

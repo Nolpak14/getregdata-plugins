@@ -116,8 +116,6 @@ curl "https://minhareceita.org/33000167000101"
 
 **ReceitaWS free tier is thin.** ~3 requests/min and cache-only means a never-before-requested CNPJ may return nothing on the free tier. For any volume, use BrasilAPI, self-host minhareceita.org, or ReceitaWS's paid tier - do not build a batch job on the ReceitaWS free endpoint.
 
-These are open APIs. Their value is a clean, keyless front door.
-
 ## Related skills
 
 - **`sec-edgar-us`** - free US filings and issuer data once the entity is identified.
