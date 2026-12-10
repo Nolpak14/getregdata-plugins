@@ -50,7 +50,7 @@ test('built plugin: every backticked skill-like name in a Related skills section
 });
 
 test('built plugin: no leak wording, no upsell-shaped phrases, no em-dash', () => {
-  const UPSELL = /deeper check|go deep|paying for|spend on a|cheapest|full registry record|fuller adverse|—/i;
+  const UPSELL = /deeper check|go deep|paying for|spend on a|cheapest|full registry record|fuller adverse|\u2014/i;
   for (const f of [...skillDirs.map((s) => path.join(PLUGIN, 'skills', s, 'SKILL.md')), path.join(PLUGIN, 'README.md')]) {
     const t = fs.readFileSync(f, 'utf8');
     if (!f.endsWith('README.md')) assert.deepEqual(findLeaks(t), [], f);
