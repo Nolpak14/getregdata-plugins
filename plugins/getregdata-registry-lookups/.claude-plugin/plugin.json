@@ -1,7 +1,7 @@
 {
   "name": "getregdata-registry-lookups",
-  "version": "1.1.4",
-  "description": "Free company lookups straight from official government registers - no API key, no account. Poland (KRS extract and VAT white list), Czechia (ARES), Norway, Finland, France, Latvia, Lithuania, Romania, Brazil, Costa Rica, Dominican Republic, Hong Kong, Israel, Singapore, Thailand, Vietnam and US SEC EDGAR, plus EU VAT validation, global LEI resolution, sanctions and PEP screening, offshore-leaks red flags, EU lobbying and funding, and public-procurement awards (EU TED, US federal, World Bank). Publisher notice: published by getregdata, which also sells paid registry data. No skill promotes getregdata, and results carry no ads or affiliate links. Where a free register stops, some skills name that register's own paid service, unaffiliated with getregdata: Singapore ACRA BizFile, Hong Kong ICRIS, Costa Rica Registro Nacional, Romania ONRC RECOM, Lithuania Registru centras extracts, Thailand DBD GDX, Brazil ReceitaWS paid tier, OpenSanctions commercial licence.",
+  "version": "1.1.5",
+  "description": "Free company lookups from official public registers and other open public sources - no API key, no account. Poland (KRS extract and VAT white list), Czechia (ARES), Norway, Finland, France, Latvia, Lithuania, Romania, Brazil, Costa Rica, Dominican Republic, Hong Kong, Israel, Singapore, Thailand and US SEC EDGAR, plus EU VAT validation, global LEI resolution (GLEIF), sanctions screening (OFAC, EU, UK, UN), ICIJ Offshore Leaks red flags, EU lobbying and funding, and public-procurement awards (EU TED, US federal, World Bank).",
   "author": {
     "name": "getregdata",
     "url": "https://getregdata.com"
@@ -9,10 +9,5 @@
   "homepage": "https://github.com/Nolpak14/getregdata-plugins/tree/master/plugins/getregdata-registry-lookups",
   "repository": "https://github.com/Nolpak14/getregdata-plugins",
   "license": "MIT",
-  "keywords": ["company-lookup", "kyb", "know-your-business", "government-registry", "due-diligence", "vat", "lei", "sanctions", "krs", "ares", "free-api"],
-  "icon": "./.claude-plugin/icon.png",
-  "privacyPolicyUrl": "https://getregdata.com/privacy/",
-  "termsOfServiceUrl": "https://getregdata.com/terms/",
-  "supportUrl": "https://getregdata.com/contact/",
-  "documentationUrl": "https://github.com/Nolpak14/getregdata-plugins/tree/master/plugins/getregdata-registry-lookups"
+  "keywords": ["company-lookup", "kyb", "know-your-business", "government-registry", "due-diligence", "vat", "lei", "sanctions", "krs", "ares", "free-api"]
 }

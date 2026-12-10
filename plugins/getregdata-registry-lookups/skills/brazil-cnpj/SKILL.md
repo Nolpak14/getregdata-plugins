@@ -1,9 +1,9 @@
 ---
 name: brazil-cnpj
-description: "Look up Brazilian companies for free via public open-data CNPJ APIs (BrasilAPI, minhareceita.org, ReceitaWS) - razao social, nome fantasia, situacao cadastral, CNAE activity codes, natureza juridica, capital social, address, and the qsa[] partner list (quadro de socios e administradores = shareholders/administrators, the KYB gold). Data is Receita Federal public open data, keyless and free. Use for KYB / know-your-business checks, counterparty verification, partner/UBO-ish discovery, and Brazilian company due diligence. Trigger on: 'CNPJ', 'Brazil company lookup', 'check a Brazilian company', 'razao social', 'QSA partners', 'consulta CNPJ', 'Receita Federal', 'is this Brazilian company active', 'situacao cadastral'."
+description: "Look up Brazilian companies for free via public open-data CNPJ APIs (BrasilAPI, minhareceita.org) - razao social, nome fantasia, situacao cadastral, CNAE activity codes, natureza juridica, capital social, address, and the qsa[] partner list (quadro de socios e administradores = shareholders/administrators, the KYB gold). Data is Receita Federal public open data, keyless and free. Use for KYB / know-your-business checks, counterparty verification, partner/UBO-ish discovery, and Brazilian company due diligence. Trigger on: 'CNPJ', 'Brazil company lookup', 'check a Brazilian company', 'razao social', 'QSA partners', 'consulta CNPJ', 'Receita Federal', 'is this Brazilian company active', 'situacao cadastral'."
 metadata:
   version: 1.0.0
-  author: regdata
+  author: getregdata
   tags:
     - cnpj
     - brazil
@@ -15,7 +15,6 @@ metadata:
     - company-lookup
     - due-diligence
     - free-api
-    - government-registry
   triggers:
     - "CNPJ lookup"
     - "check a Brazilian company"
@@ -30,11 +29,11 @@ metadata:
 
 # brazil-cnpj
 
-Free, keyless Brazilian company data from public open-data CNPJ APIs built on the Receita Federal (RF) open dataset. This skill needs no API key at all - the primary endpoints are wide open. Use it as the front door for Brazilian entity verification.
+Free, keyless Brazilian company data from public open-data CNPJ APIs built on the Receita Federal (RF) open dataset. This skill needs no API key at all - the primary endpoints are wide open. Use it for Brazilian entity verification.
 
 ## Persona
 
-You are a KYB / due-diligence analyst verifying Brazilian companies against the official register. You resolve a company to its CNPJ, confirm its situacao cadastral is ATIVA, identify its partners and administrators (the quadro de socios), and read its registered details for signals - all from Receita Federal open data, not a commercial aggregator.
+You are a KYB / due-diligence analyst verifying Brazilian companies against the federal tax authority's open data. You resolve a company to its CNPJ, confirm its situacao cadastral is ATIVA, identify its partners and administrators (the quadro de socios), and read its registered details for signals - all from Receita Federal open data, served by two community-run APIs.
 
 ## What this gives you (for free)
 
@@ -47,29 +46,27 @@ CNPJ data is Brazilian public open data published by Receita Federal - commercia
 
 ## Authentication
 
-None. No API key, no registration, no auth. Three free options, all keyless:
+None. No API key, no registration, no auth. Two free options, both keyless:
 
 - **BrasilAPI** (primary) - keyless, no signup, hosted, tracks the RF monthly open-data releases.
 - **minhareceita.org** - open-source and self-hostable; serves the full RF dump with the identical RF schema. Self-host it when you need volume or the complete dataset locally.
-- **ReceitaWS** - keyless but the free tier is ~3 requests/min and cache-only (a CNPJ that was never cached may not return); it has a paid tier for scale.
 
 ## Before starting
 
 Ask the user for whichever is missing:
-- **The CNPJ (14 digits, digits only).** There is **no free name search** - every free option is lookup-by-number only. If the user has only a company name, say so and see the name-search note below.
+- **The CNPJ (14 digits, digits only).** There is **no name search** - every free option is lookup-by-number only. If the user has only a company name, say so and see the name-search note below.
 - **What they need** - just "is it real/active", or a full KYB pack (situacao + qsa partners + CNAE).
 
 ## API reference
 
-All three expose one operation: **GET lookup by 14-digit CNPJ (digits only, no dots/slashes/dashes).**
+Both expose one operation: **GET lookup by 14-digit CNPJ (digits only, no dots/slashes/dashes).**
 
 | # | Source | Method + path | Example |
 |---|---|---|---|
 | 1 | BrasilAPI (primary) | `GET https://brasilapi.com.br/api/cnpj/v1/{cnpj}` | `/api/cnpj/v1/33000167000101` |
 | 2 | minhareceita.org | `GET https://minhareceita.org/{cnpj}` | `https://minhareceita.org/33000167000101` |
-| 3 | ReceitaWS | `GET https://receitaws.com.br/v1/cnpj/{cnpj}` | `/v1/cnpj/33000167000101` |
 
-**curl pattern** (no auth header on any of them; example is Petrobras, CNPJ 33000167000101):
+**curl pattern** (no auth header on either; example is Petrobras, CNPJ 33000167000101):
 
 ```bash
 # BrasilAPI - primary, keyless, RF schema
@@ -79,13 +76,13 @@ curl "https://brasilapi.com.br/api/cnpj/v1/33000167000101"
 curl "https://minhareceita.org/33000167000101"
 ```
 
-**The CNPJ is a 14-digit string - strip formatting** (`33000167000101`, not `33.000.167/0001-01`). BrasilAPI and minhareceita.org return the **same RF schema**; ReceitaWS uses **legacy field names** (see below).
+**The CNPJ is a 14-digit string - strip formatting** (`33000167000101`, not `33.000.167/0001-01`). BrasilAPI and minhareceita.org return the **same RF schema**.
 
 ## Workflow: a Brazilian KYB check
 
 ```
 1. Resolve identity
-   You need the 14-digit CNPJ. There is no free name search - if the user
+   You need the 14-digit CNPJ. There is no name search - if the user
    has only a name, get the CNPJ first (see the name-search note) before any call.
 
 2. Confirm the entity is real and current
@@ -108,17 +105,13 @@ curl "https://minhareceita.org/33000167000101"
 
 **qsa[] is the standout for KYB.** It is the quadro de socios e administradores - the partner / administrator list, the closest thing to a beneficial-owner graph in the free data. Map every entry: `nome_socio` + `qualificacao_socio` (e.g. socio-administrador vs socio-quotista) tell you who controls versus who merely holds a stake. **No CPF is exposed**, and partners with certain qualifications may be **masked** - treat a masked or absent partner as **UNRESOLVED**, not "no owner / low risk".
 
-**No free name search anywhere.** Every free option is lookup-by-CNPJ only. Name / fuzzy search requires the **bulk RF open dataset** - either self-host minhareceita.org (it serves the full RF dump) or load the RF monthly open-data files locally and index by name. Do not promise the user a hosted keyless name search; it does not exist.
+**No name search anywhere.** Every free option is lookup-by-CNPJ only. Name / fuzzy search requires the **bulk RF open dataset** - either self-host minhareceita.org (it serves the full RF dump) or load the RF monthly open-data files locally and index by name. Do not promise the user a hosted keyless name search; it does not exist.
 
-**ReceitaWS uses legacy field names.** If you call source 3, the schema differs: `nome` (not razao_social), `fantasia` (not nome_fantasia), `situacao` (not descricao_situacao_cadastral), `atividade_principal` (not cnae_fiscal), `abertura` (not data_inicio_atividade). Prefer BrasilAPI / minhareceita.org for the consistent RF schema.
-
-**Data is monthly, not real-time.** BrasilAPI and minhareceita.org track the RF **monthly** open-data releases - a company registered or changed in the last few weeks may not yet appear. For a name that must reflect today, note the lag.
-
-**ReceitaWS free tier is thin.** ~3 requests/min and cache-only means a never-before-requested CNPJ may return nothing on the free tier. For any volume, use BrasilAPI, self-host minhareceita.org, or ReceitaWS's paid tier - do not build a batch job on the ReceitaWS free endpoint.
+**Data is monthly, not real-time.** BrasilAPI and minhareceita.org track the RF **monthly** open-data releases - a company registered or changed in the last few weeks may not yet appear. Tell the user about the lag when the answer has to reflect today.
 
 ## Related skills
 
 - **`sec-edgar-us`** - free US filings and issuer data once the entity is identified.
 - **`gleif-lei-lookup`** - resolve an entity's global LEI and its parent/child structure across borders, then pull the local record from the right national source (like this one).
-- **`sanctions-pep-screening`** - screen the qsa partners and administrators you found here against sanctions and PEP lists.
-- **`norway-company-registry`** - another free, keyless national registry front door (Brønnøysund / Enhetsregisteret).
+- **`sanctions-screening`** - screen the qsa partners and administrators you found here against the official sanctions lists.
+- **`norway-company-registry`** - another free, keyless national registry (Brønnøysund / Enhetsregisteret).

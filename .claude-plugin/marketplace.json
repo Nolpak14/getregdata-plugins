@@ -6,7 +6,7 @@
     {
       "name": "getregdata-registry-lookups",
       "source": "./plugins/getregdata-registry-lookups",
-      "description": "Free company lookups from official government registers - no API key. Poland (KRS, VAT white list), Czechia (ARES), Nordics, Baltics, France, LatAm, Asia, EU VAT, LEI, sanctions and procurement. Published by getregdata (sells paid registry data); no skill promotes it. Some skills name a register's own paid service where the free source stops - listed in the plugin README.",
+      "description": "Free company lookups from official government registers - no API key. Poland (KRS, VAT white list), Czechia (ARES), Nordics, Baltics, France, LatAm, Asia, EU VAT, LEI, sanctions and procurement.",
       "category": "productivity"
     }
   ]

@@ -3,7 +3,7 @@ name: finland-company-registry
 description: "Look up Finnish companies for free via the official PRH Avoindata open data APIs - no key, no registration - company profile, Y-tunnus (business ID / VAT root), company form (OY / OYJ / KY), mainBusinessLine (TOL/NACE), registered addresses, name history, trade-register status, digital financial statements (XBRL, tilinpäätös) and trade-register notifications. Use for KYB checks, counterparty verification, Y-tunnus resolution, Finnish company financials and due diligence. Trigger on: 'PRH', 'YTJ', 'Avoindata', 'Finland company lookup', 'check a Finnish company', 'Y-tunnus', 'Finnish business ID', 'is this Finnish company active', 'Finnish financial statements', 'tilinpäätös', 'Finnish company XBRL'. PRH open data does NOT contain beneficial owners, emails or phone numbers."
 metadata:
   version: 1.1.0
-  author: regdata
+  author: getregdata
   tags:
     - prh
     - ytj
@@ -31,13 +31,12 @@ metadata:
     - "Finnish financial statements"
     - "tilinpäätös XBRL"
     - "Finnish company revenue and balance sheet"
-    - "Finnish beneficial owners"
     - "registered notifications Finland"
 ---
 
 # finland-company-registry
 
-Free, official Finnish company data from the PRH (Patentti- ja rekisterihallitus) Avoindata YTJ open data API. This skill needs no API key at all - the endpoints are wide open. Use it as the front door for Finnish entity verification.
+Free, official Finnish company data from the PRH (Patentti- ja rekisterihallitus) Avoindata YTJ open data API. This skill needs no API key at all - the endpoints are wide open. Use it for Finnish entity verification.
 
 ## Persona
 
@@ -58,7 +57,7 @@ You are a KYB / due-diligence analyst verifying Finnish companies against the of
   array** - `status` alone will not tell you.
 - **website** - `{url, registrationDate, source}` when the company has registered one.
   This is the ONLY contact-shaped field in the whole dataset; there is no email and no
-  phone number anywhere (see the limits section).
+  phone number anywhere.
 
 - **Digital financial statements** - filed accounts as XBRL documents, per financial
   period. Separate API, see the financial statements section below.
@@ -79,7 +78,7 @@ jurisdiction will produce a compliance answer that is wrong in a way nobody catc
   purpose-bound under the Finnish Anti-Money Laundering Act: the requester must state
   the purpose the data will be used for. Your own company's details and your own
   personal beneficial owner details are free; **other companies' beneficial owner
-  details are chargeable.** There is no API lane for this - do not attempt to derive,
+  details are not open data.** There is no API lane for this - do not attempt to derive,
   infer or guess a Finnish UBO from open data, and say plainly that it is out of scope.
   (Stated directly by PRH, 2026-07-29.)
 - **NO email addresses and NO phone numbers.** They are not in the open data at all.
@@ -150,8 +149,7 @@ curl "https://avoindata.prh.fi/opendata-xbrl-api/v3/financial?businessId=0100379
 ```
 
 **COVERAGE IS THE HEADLINE CAVEAT: about 5% of all financial statements.** PRH only
-serves accounts filed in iXBRL; everything else is sold through the Virre service and is
-not in open data. Large listed companies are frequently absent - verified live,
+serves accounts filed in iXBRL; everything else is not in open data. Large listed companies are frequently absent - verified live,
 `?businessId=0112038-9` (Nokia Oyj) returns `totalResults: 0`. **A zero here means "not
 filed digitally", never "no accounts" and never "dormant".** Say which of those you mean
 before a user reads a risk signal into an empty result. For scale: one period end
@@ -173,8 +171,7 @@ cannot grep for "Revenue" - you resolve the member code against the taxonomy.
 **Resolving the member codes.** The instance points at its taxonomy via `link:schemaRef`
 (`http://www.valtiokonttori.fi/.../oytp_gaap_ind.xsd`). PRH distributes the SBR taxonomy
 for limited companies and foundations through avoindata.fi and recommends handling this
-programmatically; Arelle (`https://arelle.org/arelle/`) is the free, standard XBRL
-processor for it. **Do not hand-map codes from memory** - a mislabelled balance-sheet
+programmatically with an XBRL processor. **Do not hand-map codes from memory** - a mislabelled balance-sheet
 line is worse than no financials.
 
 Amounts are `unitRef="ISO4217_EUR"` with `decimals="2"`. Every fact's `<context>` carries
@@ -260,7 +257,7 @@ rather than the state it produced.
 
 8. Report what is NOT here
    No beneficial owners, no email, no phone, no officers. If the user asked for a
-   Finnish UBO, say it is purpose-bound under the AML Act and chargeable, and stop.
+   Finnish UBO, say it is purpose-bound under the AML Act and not open data, and stop.
 ```
 
 ## Output interpretation
@@ -297,7 +294,7 @@ the actual adverse signal from **`companySituations[]`** (empty = clean) plus a
 
 - **`sec-edgar-us`** - free US filings and issuer data once the entity is identified.
 - **`norway-company-registry`** - free, keyless Norwegian company data from Brønnøysundregistrene, the closest neighbour to this one.
-- **`france-company-lookup`** - free French entity resolution before a deep Societe.com pull.
+- **`france-company-lookup`** - free French entity resolution by name, SIREN or director.
 - **`gleif-lei-lookup`** - resolve an entity's global LEI and its parent/child structure across borders (Y-tunnus -> LEI), then pull the local record from the right national source.
 - **`vies-vat-validation`** - validate the entity's EU VAT number (the Y-tunnus is its Finnish root) before you rely on it.
-- **`sanctions-pep-screening`** - screen the parties you found here against sanctions and PEP lists.
+- **`sanctions-screening`** - screen the parties you found here against the official sanctions lists.

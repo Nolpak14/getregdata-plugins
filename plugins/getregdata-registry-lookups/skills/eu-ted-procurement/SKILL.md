@@ -1,9 +1,9 @@
 ---
 name: eu-ted-procurement
-description: "Search EU public-procurement notices for free via the official TED (Tenders Electronic Daily) Search API - find who won an EU public contract, which above-threshold tenders a company has been awarded, contract-award notices with the winning contractor + value, and open tenders by CPV code, buyer, or country. Use for KYB / due-diligence credibility signals (which EU public contracts has this company won) and for government-buyer lead generation. Trigger on: 'EU tenders', 'TED', 'Tenders Electronic Daily', 'public procurement', 'contract awards', 'who won an EU contract', 'EU public contract search', 'find government tenders', 'contract-award notice', 'which tenders did this company win', 'CPV code search'. TED is free and keyless for published notices; to resolve the winning company it routes to the free registry skills."
+description: "Search EU public-procurement notices for free via the official TED (Tenders Electronic Daily) Search API - find who won an EU public contract, which above-threshold tenders a company has been awarded, contract-award notices with the winning contractor + value, and open tenders by CPV code, buyer, or country. Use for KYB / due-diligence credibility signals (which EU public contracts has this company won) and for government-buyer lead generation. Trigger on: 'EU tenders', 'TED', 'Tenders Electronic Daily', 'public procurement', 'contract awards', 'who won an EU contract', 'EU public contract search', 'find government tenders', 'contract-award notice', 'which tenders did this company win', 'CPV code search'. TED is free and keyless for published notices."
 metadata:
   version: 1.0.0
-  author: regdata
+  author: getregdata
   tags:
     - ted
     - tenders
@@ -31,7 +31,7 @@ metadata:
 
 # eu-ted-procurement
 
-Free, official EU public-procurement data from the TED (Tenders Electronic Daily) Search API - the EU's supplement journal of above-threshold public tenders. This skill needs no API key: the Search API for **published** notices is fully open. Use it to see which EU public contracts a company has won (a due-diligence credibility signal) and to mine government buyers for lead generation, then route to the registry skills to resolve the winning company.
+Free, official EU public-procurement data from the TED (Tenders Electronic Daily) Search API - the EU's supplement journal of above-threshold public tenders. This skill needs no API key: the Search API for **published** notices is fully open. Use it to see which EU public contracts a company has won (a due-diligence credibility signal) and to mine government buyers for lead generation.
 
 ## Persona
 
@@ -107,8 +107,8 @@ curl -X POST "https://api.ted.europa.eu/v3/notices/search" \
    each award notice -> winner/contractor name + country, awarded value, buyer, CPV
    -> for the full notice, GET the publication-number as xml / pdf / html
 
-5. Resolve the winner
-   take organisation-name + country -> the registry skills to confirm the legal entity
+5. If the user wants the winner verified as a legal entity
+   -> use the national skill for its country where this plugin has one
 ```
 
 ## Output interpretation
@@ -119,7 +119,7 @@ curl -X POST "https://api.ted.europa.eu/v3/notices/search" \
 
 **Estimated value != awarded value.** The tender notice's estimated value is the buyer's pre-award budget; the award notice's value is what was actually awarded. Use the award-notice figure for track-record and the tender-notice figure only for pipeline sizing.
 
-**Name matching is fuzzy - confirm the entity.** `organisation-name` is free text as the buyer typed it; the same company can appear under spelling variants, local suffixes, or a subsidiary's name. Treat a name hit as a candidate, then resolve it to a legal entity via the registry skills before asserting "this company won X".
+**Name matching is fuzzy - confirm the entity.** `organisation-name` is free text as the buyer typed it; the same company can appear under spelling variants, local suffixes, or a subsidiary's name. Treat a name hit as a candidate, then confirm which legal entity it is before asserting "this company won X".
 
 **Mind the 15k cap and the two schemas.** A single query returns at most 15,000 notices - window by date/country to avoid silently truncating a big result set. Notices also come in two schemas (modern eForms vs the legacy TED-XML), so field availability differs by notice age; do not assume every field is present on older notices.
 
@@ -127,4 +127,4 @@ curl -X POST "https://api.ted.europa.eu/v3/notices/search" \
 
 - **`sec-edgar-us`** - free U.S. public-company filings and financials once a TED winner turns out to be a U.S. filer.
 - **`gleif-lei-lookup`** - resolve a winning contractor to its global LEI and parent/child structure across borders.
-- **`vies-vat-validation`** - validate the winning contractor's EU VAT as the cheapest first verification step before pulling its registry record.
+- **`vies-vat-validation`** - validate the winning contractor's EU VAT as a first verification step.

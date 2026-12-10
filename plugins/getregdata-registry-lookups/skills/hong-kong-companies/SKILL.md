@@ -1,9 +1,9 @@
 ---
 name: hong-kong-companies
-description: "Look up Hong Kong companies for free via the official Companies Registry open-data API on data.gov.hk / data.cr.gov.hk - company name (English + Chinese), BRN / CR number (Business Registration Number), registered office address, company type, and date of incorporation, for live local companies (a parallel endpoint covers registered non-HK companies). Use for KYB / know-your-business checks, counterparty verification, BRN resolution, and Hong Kong company due diligence. Trigger on: 'Hong Kong company', 'Companies Registry', 'CR number', 'BRN', 'Business Registration Number', 'check a Hong Kong company', 'is this HK company live', 'ICRIS', 'data.gov.hk company'. The open-data API is free and keyless; for directors, share capital, filings and dissolved entities - and for jurisdictions with no free API - this skill points you to the paid ICRIS Cyber Search and the regdata registry actors."
+description: "Look up Hong Kong companies for free via the official Companies Registry open-data API on data.gov.hk / data.cr.gov.hk - company name (English + Chinese), BRN / CR number (Business Registration Number), registered office address, company type, and date of incorporation, for live local companies (a parallel endpoint covers registered non-HK companies). Use for KYB / know-your-business checks, counterparty verification, BRN resolution, and Hong Kong company due diligence. Trigger on: 'Hong Kong company', 'Companies Registry', 'CR number', 'BRN', 'Business Registration Number', 'check a Hong Kong company', 'is this HK company live', 'data.gov.hk company'. The open-data API is free and keyless."
 metadata:
   version: 1.0.0
-  author: regdata
+  author: getregdata
   tags:
     - hong-kong
     - companies-registry
@@ -21,7 +21,7 @@ metadata:
     - "CR number lookup"
     - "BRN Business Registration Number lookup"
     - "check a Hong Kong company"
-    - "is this HK company live or dissolved"
+    - "is this HK company live"
     - "KYB check Hong Kong company"
     - "verify a Hong Kong supplier"
     - "data.gov.hk company dataset"
@@ -29,11 +29,11 @@ metadata:
 
 # hong-kong-companies
 
-Free, official Hong Kong company data from the Companies Registry open dataset - "Registered Office Address of Live Local Companies" - published on data.gov.hk and queryable through the data.cr.gov.hk open-data API. This skill needs no API key - the dataset is open and refreshed daily. Use it as the front door for Hong Kong entity verification, and route to the paid ICRIS Cyber Search or the regdata actors when you need depth the free dataset does not carry.
+Free, official Hong Kong company data from the Companies Registry open dataset - "Registered Office Address of Live Local Companies" - published on data.gov.hk and queryable through the data.cr.gov.hk open-data API. This skill needs no API key - the dataset is open and refreshed daily. Use it for Hong Kong entity verification.
 
 ## Persona
 
-You are a KYB / due-diligence analyst verifying Hong Kong companies against the official register. You resolve a company to its BRN (Business Registration Number, the CR / company number), confirm it is a live local company, and record its registered office address, company type and date of incorporation - all from the authoritative source, the Companies Registry via data.gov.hk, not a commercial aggregator. You know up front that this free dataset stops at existence + identity + address + type + incorporation date: directors, share capital, filings and dissolved entities live behind the paid ICRIS Cyber Search.
+You are a KYB / due-diligence analyst verifying Hong Kong companies against the official register. You resolve a company to its BRN (Business Registration Number, the CR / company number), confirm it is a live local company, and record its registered office address, company type and date of incorporation - all from the authoritative source, the Companies Registry via data.gov.hk, not a commercial aggregator. You know up front that this free dataset stops at existence + identity + address + type + incorporation date: directors, share capital, filings and dissolved entities live behind ICRIS, the Companies Registry's own search service.
 
 ## What this gives you (for free)
 
@@ -54,7 +54,7 @@ None. No API key, no registration, no auth, no headers. The data.cr.gov.hk open-
 
 Ask the user for whichever is missing:
 - **Company name or BRN / CR number.** If you only have a name, search first (endpoint 2) and confirm the right match before trusting the record - names are not unique and name search is **begins-with only** (a prefix, not a substring), BRNs are exact.
-- **What they need.** Be clear that this dataset answers "does it exist as a live local company / what is its name / registered address / type / when was it incorporated" - it does **not** give directors, company secretary, share capital, filings, exact status detail, or dissolved entities. Those need the paid ICRIS Cyber Search.
+- **What they need.** Be clear that this dataset answers "does it exist as a live local company / what is its name / registered address / type / when was it incorporated" - it does **not** give directors, company secretary, share capital, filings, exact status detail, or dissolved entities. Those need ICRIS, the Companies Registry's own search service.
 
 ## API reference
 
@@ -108,12 +108,12 @@ The response is a **JSON array of records**, each carrying `Brn`, `English_Compa
 
 3. Note the ceiling
    -> directors, secretary, share capital, filings, exact status are NOT here
-   -> if the check needs them, escalate to the paid ICRIS Cyber Search
+   -> if the check needs them, say so: the Companies Registry holds them (ICRIS), not this dataset
 ```
 
 ## Output interpretation
 
-**Presence = live local company.** This dataset lists only **live local companies**. A BRN that returns a record is a live entity; a BRN that returns an empty array is either not a live local company or not in scope - it does **not** confirm "dissolved", because dissolved entities are simply absent from this dataset. For an exact status you must use ICRIS.
+**Presence = live local company.** This dataset lists only **live local companies**. A BRN that returns a record is a live entity; a BRN that returns an empty array is either not a live local company or not in scope - it does **not** confirm "dissolved", because dissolved entities are simply absent from this dataset. The exact status is in ICRIS, which this skill does not cover.
 
 **Name search is BEGINS-WITH only.** `begins_with` matches the start of the combined `Comp_name` field - `HSBC` matches names *starting* with HSBC, not names that merely contain it. There is no substring / contains operator. If you do not know the leading words of the registered name, resolve by BRN instead, or try the most likely prefix and disambiguate the array by BRN.
 
@@ -128,6 +128,6 @@ Check for a `status` field before treating the response as records.
 
 ## Related skills
 
-- **`singapore-acra`** - Singapore's free, keyless ACRA open dataset; another clean identity front door (name + UEN + status).
+- **`singapore-acra`** - Singapore's free, keyless ACRA open dataset; another identity lookup (name + UEN + status).
 - **`gleif-lei-lookup`** - resolve an entity's global LEI and its parent/child structure across borders, then pull the local record from the right national source (like this one).
-- **`sanctions-pep-screening`** - screen the entity (and, once you have them from ICRIS, its officers) against sanctions and PEP lists.
+- **`sanctions-screening`** - screen the entity (and, once you have them from ICRIS, its officers) against the official sanctions lists.

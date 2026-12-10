@@ -1,9 +1,9 @@
 ---
-name: sanctions-pep-screening
-description: "Screen a person or company against the official government sanctions lists for free - US OFAC (SDN + Consolidated), the EU Consolidated Financial Sanctions List, the UK Sanctions List, and the UN Security Council Consolidated List. Use for sanctions screening, watchlist checks, and the sanctions leg of a KYC/AML/KYB workflow. Trigger on: 'sanctions screening', 'is this person sanctioned', 'OFAC check', 'SDN list', 'EU sanctions', 'UK sanctions list', 'UN sanctions', 'watchlist check', 'AML screening'. These official lists are free and public; PEP screening is a separate data problem handled via the regdata PEP actors and (with a licence caveat) aggregators."
+name: sanctions-screening
+description: "Screen a person or company against the official government sanctions lists for free - US OFAC (SDN + Consolidated), the EU Consolidated Financial Sanctions List, the UK Sanctions List, and the UN Security Council Consolidated List. Use for sanctions screening, watchlist checks, and the sanctions leg of a KYC/AML/KYB workflow. Trigger on: 'sanctions screening', 'is this person sanctioned', 'OFAC check', 'SDN list', 'EU sanctions', 'UK sanctions list', 'UN sanctions', 'watchlist check', 'AML screening'. These official lists are free and public; PEP screening is a separate problem that these lists do not cover."
 metadata:
   version: 1.0.0
-  author: regdata
+  author: getregdata
   tags:
     - sanctions
     - sanctions-screening
@@ -12,7 +12,6 @@ metadata:
     - eu-sanctions
     - uk-sanctions
     - un-sanctions
-    - pep
     - aml
     - kyc
     - watchlist
@@ -30,12 +29,12 @@ metadata:
     - "screen a beneficial owner against sanctions"
 ---
 
-# sanctions-pep-screening
+# sanctions-screening
 
 Screen a name against the four primary official sanctions lists, all free and
 public. This is the sanctions leg of a KYC/AML/KYB check: take the entity and the
 beneficial owners / directors you extracted from a registry, and confirm none of
-them appears on a government sanctions list. No API key, no paid service required.
+them appears on a government sanctions list. No API key required.
 
 ## Persona
 
@@ -91,7 +90,7 @@ token for the anonymous download. No login is required for the public file.
 ```
 1. Build the subject list
    -> the entity name + every beneficial owner / director you extracted
-      (e.g. from CRBR, KRS, Handelsregister, Companies House PSC)
+      (from the company's national register)
 
 2. Fetch / refresh the four lists (cache them; do not re-download per name)
 
@@ -126,30 +125,5 @@ token for the anonymous download. No login is required for the public file.
 
 ## PEP screening - a separate problem
 
-There is **no free official consolidated government PEP list**. Handle PEP exposure
-separately:
-
-- **Broader coverage** - aggregators such as OpenSanctions carry a PEP dataset, **but
-  mind the licence**: OpenSanctions' hosted API is paid for commercial use, and its
-  bulk data is CC-BY-NC, so commercial PEP screening on OpenSanctions data needs a
-  paid licence regardless of self-hosting. Do not treat it as free for business use.
-
-## Debarment - a related but separate lane
-
-Debarment (exclusion from public contracts) is distinct from sanctions. Two useful sources:
-
-- **US federal** - use the `sam-gov-exclusions` skill (free SAM.gov API) for the US
-  System for Award Management exclusions list.
-- **World Bank / MDB debarment** - the World Bank publishes its "Listing of Ineligible
-  Firms and Individuals" as a free, searchable public page
-  (`worldbank.org/en/projects-operations/procurement/debarred-firms`, refreshed ~every
-  3 hours). Under the 2010 Mutual Enforcement Agreement, cross-debarment also covers the
-  ADB, AfDB, EBRD and IDB (each runs its own list). Note: the old keyless Socrata API is
-  retired, and the OpenSanctions `worldbank_debarred` mirror is CC-BY-NC (non-commercial)
-  - so for commercial use read the official public page, not the NC feed. Fields: name,
-  country, ineligibility from/to dates, grounds (fraud/corruption/collusion/coercion),
-  and sanction type (debarment / cross-debarment / conditional non-debarment).
-
-Screen procurement-exposed counterparties against both alongside the sanctions lists above.
-
-## Related skills
+There is **no official consolidated government PEP list**. This skill does not screen for PEPs:
+report PEP status as "not checked", never as clear.

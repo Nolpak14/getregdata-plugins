@@ -3,9 +3,9 @@ name: eu-financial-transparency
 description: "Find out which EU grants and directly-managed EU funding an organisation has received - for free, keyless - using the official EU Financial Transparency System (FTS). See EU funding recipients: who received EU money, how much (committed amount / EU contribution), under which programme and budget line, in which year, and for what action. This is an EU-funding-recipient due-diligence + grant-recipient lead-gen lane, NOT a company registry. Trigger on: 'EU funding recipients', 'EU grants', 'FTS', 'Financial Transparency System', 'who received EU money', 'did this org get an EU grant', 'EU grant recipient check', 'EU direct funding', 'beneficiaries of EU funds', 'EU budget beneficiaries', 'which EU programmes funded this organisation'. FTS is a bulk annual download (one .xlsx per year) plus a live search export - download the year file(s), then filter and match locally by name, country, and programme."
 metadata:
   version: 1.0.0
-  author: regdata
+  author: getregdata
   tags:
-    - free-api
+    - open-data
     - due-diligence
     - lead-gen
     - eu
@@ -82,11 +82,7 @@ filter locally by beneficiary name, country, and programme - exactly the
 download-and-match pattern of `eu-transparency-register`. Use the live search + Excel
 export when you want a pre-filtered slice of a single year instead of the whole file.
 
-```bash
-# Grab a year's bulk dataset from the open-data catalogue page, then query locally.
-# (The catalogue page lists one .xlsx download per year, 2007-2025.)
-#   https://data.europa.eu/data/datasets/fts
-```
+Download a year's file from the open-data catalogue page `https://data.europa.eu/data/datasets/fts` (one .xlsx per year, 2007-2025), then query it locally.
 
 ## Fields in the dataset
 
@@ -156,6 +152,6 @@ row of the specific year's `.xlsx` rather than assuming a fixed schema.
   organisation has won; pair grant funding with procurement track record for the full
   public-money picture.
 - **`eu-transparency-register`** - whether the same organisation lobbies the EU
-  institutions; complete the EU funding-flows quartet (grants + tenders + lobbying).
+  institutions; together these cover grants, tenders and lobbying.
 - **`us-federal-awards`** - the US equivalent public-money lane for organisations
   active on both sides of the Atlantic.

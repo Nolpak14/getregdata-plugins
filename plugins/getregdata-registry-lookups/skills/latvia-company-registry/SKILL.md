@@ -3,7 +3,7 @@ name: latvia-company-registry
 description: "Look up Latvian companies for free via the official Register of Enterprises (Uznemumu registrs) open data on data.gov.lv - company profile, registration number (regcode), legal form, registered address, board members and officers (amatpersonas), and - rare among registries - open beneficial owners / UBO (patiesie labuma guveji). Use for KYB / know-your-business checks, counterparty verification, director discovery, and Latvian beneficial-owner (UBO) due diligence. Trigger on: 'Latvia company lookup', 'Uznemumu registrs', 'Latvian registration number', 'check a Latvian company', 'Latvia regcode', 'Latvian directors', 'Latvian beneficial owners', 'Latvia UBO', 'is this Latvian company terminated'."
 metadata:
   version: 1.0.0
-  author: regdata
+  author: getregdata
   tags:
     - uznemumu-registrs
     - register-of-enterprises
@@ -32,7 +32,7 @@ metadata:
 
 # latvia-company-registry
 
-Free, official Latvian company data from the Register of Enterprises (Uznemumu registrs) published as open data on the national portal **data.gov.lv**. This skill needs no API key at all - the datasets are open. Use it as the front door for Latvian entity verification.
+Free, official Latvian company data from the Register of Enterprises (Uznemumu registrs) published as open data on the national portal **data.gov.lv**. This skill needs no API key at all - the datasets are open. Use it for Latvian entity verification.
 
 ## Persona
 
@@ -52,7 +52,7 @@ Data is licensed **CC0-1.0 (public domain)** - free reuse, no attribution requir
 
 ## Authentication
 
-None. No API key, no registration, no auth. The portal runs a standard **CKAN datastore API** - the same `datastore_search` you would use on any CKAN open-data site. Be polite: default page size is 100 (set `limit`/`offset` to page), and a single query caps at ~32,000 rows. The portal sits behind Cloudflare, so rapid repeated calls can draw an occasional `403` - back off and retry, do not hammer.
+None. No API key, no registration, no auth. The portal runs a standard **CKAN datastore API** - the same `datastore_search` you would use on any CKAN open-data site. Be polite: default page size is 100 (set `limit`/`offset` to page), and a single query caps at ~32,000 rows. Keep calls slow. If the portal answers `403`, stop and tell the user.
 
 ## Before starting
 
@@ -133,10 +133,10 @@ curl "https://data.gov.lv/dati/api/3/action/datastore_search?resource_id=20a9b26
 
 **Fields and values are Latvian.** Names, legal forms and role labels come back in Latvian (Komercregistrs, amatpersona). Keep them verbatim; do not translate the stored values away.
 
-**Pagination and caps.** CKAN default page is 100 records; set `limit` and `offset` to page. A single `datastore_search` caps at ~32,000 rows - narrow the filter rather than paging past it. The portal is behind Cloudflare, so an occasional `403` on rapid repeat calls means back off, not that the data is gone.
+**Pagination and caps.** CKAN default page is 100 records; set `limit` and `offset` to page. A single `datastore_search` caps at ~32,000 rows - narrow the filter rather than paging past it. A `403` means the portal is refusing the calls, not that the data is gone: stop and tell the user.
 
 ## Related skills
 
 - **`gleif-lei-lookup`** - resolve an entity's global LEI and its parent/child structure across borders, then pull the local record from the right national source (like this one).
 - **`vies-vat-validation`** - validate the Latvian (or any EU) VAT number; Latvia is in the EU, so a VIES check confirms the entity's VAT registration alongside the regcode.
-- **`sanctions-pep-screening`** - screen the officers and beneficial owners you found here against sanctions and PEP lists.
+- **`sanctions-screening`** - screen the officers and beneficial owners you found here against the official sanctions lists.

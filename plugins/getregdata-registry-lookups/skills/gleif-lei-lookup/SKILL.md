@@ -1,9 +1,9 @@
 ---
 name: gleif-lei-lookup
-description: "Resolve any legal entity to its global LEI (Legal Entity Identifier) for free via the official GLEIF API - legal name, registered address, status, the entity's local registry ID, and its parent/child corporate structure (who-owns-whom at the legal-consolidation level). Use for cross-border entity resolution, corporate group mapping, KYB, and finding the authoritative local registry number before a deep national lookup. Trigger on: 'LEI lookup', 'legal entity identifier', 'GLEIF', 'find the LEI for', 'corporate structure', 'ultimate parent company', 'who owns this entity across borders', 'entity resolution'."
+description: "Resolve any legal entity to its global LEI (Legal Entity Identifier) for free via the official GLEIF API - legal name, registered address, status, the entity's local registry ID, and its parent/child corporate structure (who-owns-whom at the legal-consolidation level). Use for cross-border entity resolution, corporate group mapping, KYB, and finding the authoritative local registry number before a national register lookup. Trigger on: 'LEI lookup', 'legal entity identifier', 'GLEIF', 'find the LEI for', 'corporate structure', 'ultimate parent company', 'who owns this entity across borders', 'entity resolution'."
 metadata:
   version: 1.0.0
-  author: regdata
+  author: getregdata
   tags:
     - gleif
     - lei
@@ -14,7 +14,6 @@ metadata:
     - kyb
     - cross-border
     - free-api
-    - government-registry
   triggers:
     - "LEI lookup"
     - "find the LEI for a company"
@@ -28,7 +27,7 @@ metadata:
 
 # gleif-lei-lookup
 
-Free, global entity resolution from the official GLEIF API. This is the spine of cross-border company work: it turns a messy company name into a canonical LEI, tells you the entity's **local registry ID** and country, and maps its legal parent/child structure - so you can then pull the deep national data from the right source.
+Free, global entity resolution from the official GLEIF API. This is the spine of cross-border company work: it turns a messy company name into a canonical LEI, tells you the entity's **local registry ID** and country, and maps its legal parent/child structure - so you know which national register holds the entity.
 
 ## Persona
 
@@ -70,7 +69,7 @@ curl -H 'User-Agent: registry-lookups-plugin' \
   "https://api.gleif.org/api/v1/lei-records/HWUPKR0MPOU8FGXBT394"
 ```
 
-## Workflow: resolve, then go deep
+## Workflow
 
 ```
 1. Resolve the name to an entity
@@ -86,18 +85,18 @@ curl -H 'User-Agent: registry-lookups-plugin' \
    GET /lei-records/{lei}/ultimate-parent    (404 = it is its own ultimate parent - normal)
    GET /lei-records/{lei}/direct-children     (map subsidiaries)
 
-4. Hand off to the national source using registeredAs + country
-   -> pull beneficial owners / directors / financials from that country's register
+4. If the user also wants the national register record
+   -> registeredAs + country identify it; use the matching national skill where this plugin has one
 ```
 
 ## Output interpretation
 
 - **`entity.registeredAs`** is the payoff field - it is the entity's number in its home registry. Use it to query the national source directly instead of re-searching by name. If it is empty, fall back to the legal name + country.
 - **Parent endpoints returning 404 is normal, not an error.** A 404 on `/ultimate-parent` means the entity reported no parent (it is the top of its group, or filed a reporting exception). Handle 404 as "no parent", not as a failure.
-- **Relationships are legal-consolidation only (Level 2).** GLEIF parent/child reflects *accounting consolidation*, not economic control or beneficial ownership. Do not present an ultimate parent as the beneficial owner - a UBO can sit outside the consolidation tree. For real UBO, use the beneficial-ownership actors below.
+- **Relationships are legal-consolidation only (Level 2).** GLEIF parent/child reflects *accounting consolidation*, not economic control or beneficial ownership. Do not present an ultimate parent as the beneficial owner - a UBO can sit outside the consolidation tree.
 - **LEI coverage is partial.** Many entities - especially small or private ones - have no LEI and will not appear. Absence from GLEIF is not evidence the company does not exist; it means no LEI was issued. Fall back to the national registry.
 - **LAPSED / RETIRED registration** - the entity may still exist; it just stopped renewing its LEI. Verify against the live national registry before relying on the GLEIF address/name.
 
 ## Related skills
 
-- **`sanctions-pep-screening`** - screen the entity and its parents/children against sanctions lists.
+- **`sanctions-screening`** - screen the entity and its parents/children against sanctions lists.

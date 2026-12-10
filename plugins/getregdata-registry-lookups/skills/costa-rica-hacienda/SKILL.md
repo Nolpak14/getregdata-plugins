@@ -3,7 +3,7 @@ name: costa-rica-hacienda
 description: "Look up Costa Rican companies and taxpayers for free by cedula juridica via the Ministerio de Hacienda public JSON endpoint (api.hacienda.go.cr) - the same keyless API Costa Rican e-invoicing (factura electronica) systems call. Returns the registered nombre (legal name), regimen tributario, tax standing (moroso / omiso / estado), administracion tributaria and the actividades[] economic-activity list with CIIU-derived codes. Use for KYB checks, counterparty verification, tax-status screening and Costa Rican company due diligence. Trigger on: 'cedula juridica', 'Costa Rica company lookup', 'check a Costa Rican company', 'Hacienda', 'situacion tributaria', 'is this Costa Rica company active', 'moroso', 'omiso', 'Costa Rican taxpayer', 'consulta cedula juridica'."
 metadata:
   version: 1.0.0
-  author: regdata
+  author: getregdata
   tags:
     - costa-rica
     - cedula-juridica
@@ -27,7 +27,7 @@ metadata:
 
 # costa-rica-hacienda
 
-Free, keyless Costa Rican company and taxpayer data by cedula juridica via the Ministerio de Hacienda public JSON endpoint - the same API that Costa Rican e-invoicing (factura electronica) systems call to validate a counterparty. This skill needs no API key at all. Use it as the front door for Costa Rican entity verification.
+Free, keyless Costa Rican company and taxpayer data by cedula juridica via the Ministerio de Hacienda public JSON endpoint - the same API that Costa Rican e-invoicing (factura electronica) systems call to validate a counterparty. This skill needs no API key at all. Use it for Costa Rican entity verification.
 
 ## Persona
 
@@ -44,7 +44,7 @@ Hacienda data is Costa Rican public government data. Read-only, Spanish-language
 
 ## What this does NOT give you
 
-- **No directors, shareholders, or personeria.** Who owns or legally represents the company lives in the **Registro Nacional**, a separate registry that is largely **paid and web-only** - it is not in this endpoint. This API is name + tax standing + economic activity only.
+- **No directors, shareholders, or personeria.** Who owns or legally represents the company lives in the **Registro Nacional**, a separate registry that is largely **web-only** - it is not in this endpoint. This API is name + tax standing + economic activity only.
 - **No name search.** The endpoint is **ID-keyed only** - you must already have the cedula juridica. There is no free lookup-by-name here.
 
 ## Authentication
@@ -54,8 +54,8 @@ None. No API key, no registration, no token, no auth header. The endpoint is wid
 ## Before starting
 
 Ask the user for whichever is missing:
-- **The cedula juridica.** A company cedula is a 10-digit number in the `3101XXXXXX` form (`tipoIdentificacion` comes back `02`); an individual cedula fisica is 9 digits (`01`). There is **no free name search** - if the user has only a company name, say so; you cannot resolve it through this API.
-- **What they need** - just "is it real and in good standing", or a fuller pack (regimen + tax standing + economic activities). Flag up front that directors / shareholders are **not** available here (that is the paid Registro Nacional).
+- **The cedula juridica.** A company cedula is a 10-digit number in the `3101XXXXXX` form (`tipoIdentificacion` comes back `02`); an individual cedula fisica is 9 digits (`01`). There is **no name search** - if the user has only a company name, say so; you cannot resolve it through this API.
+- **What they need** - just "is it real and in good standing", or a fuller pack (regimen + tax standing + economic activities). Flag up front that directors / shareholders are **not** available here (that is the Registro Nacional).
 
 ## API reference
 
@@ -78,7 +78,7 @@ Pass the cedula digits verbatim. `3101006829` (a 10-digit `3101...` cedula jurid
 
 ```
 1. Resolve identity
-   You need the cedula juridica. There is no free name search - if the
+   You need the cedula juridica. There is no name search - if the
    user has only a name, you cannot resolve it through this API.
 
 2. Confirm the entity is real and in good standing
@@ -96,7 +96,7 @@ Pass the cedula digits verbatim. `3101006829` (a 10-digit `3101...` cedula jurid
 
 4. Note what you cannot get here
    -> directors, shareholders, legal representative (personeria) are NOT
-      in this API - they are in the paid, web-only Registro Nacional
+      in this API - they are in the web-only Registro Nacional
 ```
 
 ## Output interpretation
@@ -105,13 +105,13 @@ Pass the cedula digits verbatim. `3101006829` (a 10-digit `3101...` cedula jurid
 
 **A 404 is a real answer, not empty data.** An unknown ID returns **HTTP 404** with `{ code: 404, status: "Information no available..." }` - not a `200` with an empty body. Handle the 404 explicitly: it means "this cedula is not on file", which is itself a finding - do not treat it as a transient error and retry blindly.
 
-**No ownership graph here.** This endpoint carries **no directors, shareholders, or legal representative** - that is Costa Rica's Registro Nacional, which is largely paid and web-only. Treat missing ownership as "not in this source", and route to the Registro Nacional (or the regdata workflow skills) when the user needs the personeria. Do not imply this API reveals who controls the company.
+**No ownership graph here.** This endpoint carries **no directors, shareholders, or legal representative** - that is Costa Rica's Registro Nacional, which is largely web-only. Treat missing ownership as "not in this source", and route to the Registro Nacional when the user needs the personeria. Do not imply this API reveals who controls the company.
 
-**No free name search.** The endpoint is keyed by cedula only. If the user has just a name, you cannot resolve it here - there is no hosted keyless name search for Costa Rica.
+**No name search.** The endpoint is keyed by cedula only. If the user has just a name, you cannot resolve it here - there is no hosted keyless name search for Costa Rica.
 
 **Spanish-language, CIIU-derived codes.** All values are Spanish. The `actividades[].codigo` values follow Costa Rica's own CIIU-derived activity scheme - map the `descripcion` for the human-readable line of business rather than assuming a global CIIU code.
 
 ## Related skills
 
-- **`brazil-cnpj`** - another free, keyless national lookup front door (Receita Federal CNPJ open data), with the qsa[] partner list Costa Rica's tax API lacks.
+- **`brazil-cnpj`** - another free, keyless national lookup (Receita Federal CNPJ open data), with the qsa[] partner list Costa Rica's tax API lacks.
 - **`gleif-lei-lookup`** - resolve an entity's global LEI and its parent/child structure across borders, then pull the local record from the right national source (like this one).

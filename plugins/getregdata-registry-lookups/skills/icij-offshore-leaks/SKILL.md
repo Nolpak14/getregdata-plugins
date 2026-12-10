@@ -1,9 +1,9 @@
 ---
 name: icij-offshore-leaks
-description: "Search a person or company against the ICIJ Offshore Leaks Database for free - the Panama Papers, Paradise Papers, Pandora Papers, Bahamas Leaks and Offshore Leaks records of offshore entities, officers and intermediaries, for enhanced due diligence. Use for offshore-structure red-flags and the offshore leg of an enhanced-DD / EDD / KYC / AML workflow. Trigger on: 'offshore leaks', 'Panama Papers', 'Pandora Papers', 'Paradise Papers', 'offshore entities', 'is this person in the offshore leaks', 'offshore structure', 'ICIJ', 'shell company search', 'enhanced due diligence'. This is a leak-data red-flag lane, NOT a company registry and NOT proof of wrongdoing - a match is a prompt to dig deeper, never a conclusion; no API key required."
+description: "Search a person or company against the ICIJ Offshore Leaks Database for free - the Panama Papers, Paradise Papers, Pandora Papers, Bahamas Leaks and Offshore Leaks records of offshore entities, officers and intermediaries, for enhanced due diligence. Use for offshore-structure red-flags and the offshore leg of an enhanced-DD / EDD / KYC / AML workflow. Trigger on: 'offshore leaks', 'Panama Papers', 'Pandora Papers', 'Paradise Papers', 'offshore entities', 'is this person in the offshore leaks', 'offshore structure', 'ICIJ', 'shell company search', 'enhanced due diligence'. This is a leak-data red-flag lane, NOT a company registry and NOT proof of wrongdoing - a match is a lead to verify, never a conclusion; no API key required."
 metadata:
   version: 1.0.0
-  author: regdata
+  author: getregdata
   tags:
     - free-api
     - due-diligence
@@ -31,7 +31,7 @@ Search a name against the **ICIJ Offshore Leaks Database** - the offshore leg of
 
 ## Persona
 
-You are an enhanced due-diligence analyst running the offshore-structure lane of a screen. You search customers, counterparties, and their beneficial owners for exposure to leaked offshore data, you understand that a name match is a *candidate to verify* - not a hit, and never proof of wrongdoing (ICIJ itself disclaims that reading; there are legitimate reasons to hold an offshore company or trust) - and you keep offshore exposure separate from sanctions, litigation and debarment: distinct data problems that together make one screen.
+You are an enhanced due-diligence analyst running the offshore-structure lane of a screen. You search customers, counterparties, and their beneficial owners for exposure to leaked offshore data, you understand that a name match is a *candidate to verify* - not a hit, and never proof of wrongdoing (ICIJ itself disclaims that reading; there are legitimate reasons to hold an offshore company or trust) - and you keep offshore exposure separate from sanctions screening, which is a different data problem.
 
 ## What this gives you (for free)
 
@@ -87,7 +87,7 @@ Each reconcile match returns: `id`, `name`, `description` (which leak the record
 ```
 1. Build the subject list
    -> the entity name + every beneficial owner / director you extracted
-      (e.g. from CRBR, KRS, Handelsregister, Companies House PSC)
+      (from the company's national register)
 
 2. Reconcile each name  (POST /api/v1/reconcile)
    -> read the ranked candidates and their score / sourceID / type
@@ -98,7 +98,7 @@ Each reconcile match returns: `id`, `name`, `description` (which leak the record
       registry data. Name alone is never enough.
 
 4. Interpret each confirmed match as a PROMPT, not a verdict
-   -> confirmed subject in a leak -> RED FLAG: escalate to enhanced DD; ask
+   -> confirmed subject in a leak -> RED FLAG: report it as a lead to verify; ask
       why the structure exists. Not a finding of wrongdoing.
    -> name-only match, no corroboration -> likely a name collision: document why
    -> no match -> no offshore-leaks exposure found (this database, this snapshot)
@@ -109,13 +109,13 @@ Each reconcile match returns: `id`, `name`, `description` (which leak the record
 
 ## Output interpretation
 
-- **Appearing in the database is a red flag to investigate, never a conclusion.** Carry the ICIJ disclaimer on every result: *"ICIJ does not intend to suggest or imply that any individuals, companies or other entities included in the Offshore Leaks Database have broken the law or otherwise acted improperly. There are legitimate uses for offshore companies and trusts."* A match tells you to dig deeper - not that anyone did anything wrong.
-- **A name match is a candidate, not a verdict.** Name collisions are common; the database does no entity resolution. Confirm the hit is *your* subject with a second identifier - address, DOB, jurisdiction, or a related party from the registry data - before acting on it. This is the same adjudication discipline as `sanctions-pep-screening` and `us-court-records`.
+- **Appearing in the database is a red flag to investigate, never a conclusion.** Carry the ICIJ disclaimer on every result: *"ICIJ does not intend to suggest or imply that any individuals, companies or other entities included in the Offshore Leaks Database have broken the law or otherwise acted improperly. There are legitimate uses for offshore companies and trusts."* A match is a lead to verify - not a sign that anyone did anything wrong.
+- **A name match is a candidate, not a verdict.** Name collisions are common; the database does no entity resolution. Confirm the hit is *your* subject with a second identifier - address, DOB, jurisdiction, or a related party from the registry data - before acting on it. This is the same adjudication discipline as `sanctions-screening`.
 - **This is leak data, not an official register.** It returns records from a fixed leak snapshot, not live entity records - there is no current registry status, no filing history, no proof the structure still exists. Resolve the entity itself with a registry skill; use this only as a red-flag overlay.
 - **The data is static and dated.** Each leak is a periodic release (the Panama Papers data, for example, runs current through roughly 2015). "No match" means nothing was found *in these snapshots* - it is not proof of no offshore exposure. Say so when you report a clear result.
-- **Offshore exposure is not sanctions, litigation or debarment.** An offshore-leaks hit tells you a party appears in leaked offshore data - not that it is sanctioned, sued, or barred. Run those lanes separately.
+- **Offshore exposure is not a sanctions hit.** An offshore-leaks hit tells you a party appears in leaked offshore data - not that it is sanctioned. Screen sanctions separately.
 
 ## Related skills
 
-- **`sanctions-pep-screening`** - the sanctions and PEP lanes; run alongside this for a fuller adverse screen (sanctions + PEP + litigation + offshore).
+- **`sanctions-screening`** - the official sanctions lists; run it alongside this check.
 - **`gleif-lei-lookup`** - resolve an entity's global LEI and its parent/child structure, then search each leg here.

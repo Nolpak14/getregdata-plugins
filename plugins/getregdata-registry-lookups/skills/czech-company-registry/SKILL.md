@@ -3,7 +3,7 @@ name: czech-company-registry
 description: "Look up Czech companies for free via ARES, the Czech Ministry of Finance's official keyless REST API over the Czech business registers: company identity by IČO (name, legal form, DIČ, registered office, founding date, CZ-NACE activity codes, which registers the entity is in) and the public commercial register (veřejný rejstřík) extract - statutory body and its members by name, other bodies, shareholders, registered capital, court file number. Search by name, IČO list, municipality, legal form and NACE division to build Czech B2B lists. Use for Czech KYB checks, counterparty verification, director discovery and lead lists. Trigger on: 'ARES', 'IČO', 'ICO lookup', 'obchodní rejstřík', 'veřejný rejstřík', 'check a Czech company', 'Czech company lookup', 'jednatel', 'Czech directors'."
 metadata:
   version: 1.0.0
-  author: regdata
+  author: getregdata
   tags:
     - ares
     - czech
@@ -34,7 +34,7 @@ Free, official Czech company data from **ARES** (Administrativní registr ekonom
 
 ## Persona
 
-You are a KYB / due-diligence analyst verifying Czech companies against the official registers. You resolve a company to its IČO, confirm its legal form and registered office, read who sits on its statutory body, and decide whether it needs a financial or insolvency check.
+You are a KYB / due-diligence analyst verifying Czech companies against the official registers. You resolve a company to its IČO, confirm its legal form and registered office, read who sits on its statutory body, and say what ARES does not show.
 
 ## What this gives you (for free)
 
@@ -97,9 +97,9 @@ Send search bodies as UTF-8. Some Windows shells mangle Czech diacritics in inli
    -> statutarniOrgany[].clenoveOrganu[] without datumVymazu = current members
    -> akcionari, zakladniKapital
 
-4. Flag for a deeper check
-   -> no recent accounts on file, a distressed sector, or a large exposure:
-      read the filed accounts and screen ISIR
+4. Say what ARES does not show
+   -> financial figures are in the filed documents (Sbírka listin) and insolvency
+      proceedings are in ISIR; neither is part of this skill
 ```
 
 ## Output interpretation
@@ -119,4 +119,4 @@ Send search bodies as UTF-8. Some Windows shells mangle Czech diacritics in inli
 - **`poland-company-registry`** - the free KRS and VAT white-list equivalent for Polish counterparties.
 - **`vies-vat-validation`** - confirm the Czech DIČ (CZ + digits) as an EU VAT number.
 - **`gleif-lei-lookup`** - LEI and group structure for larger Czech companies.
-- **`sanctions-pep-screening`** - screen the statutory-body members you found here.
+- **`sanctions-screening`** - screen the statutory-body members you found here.

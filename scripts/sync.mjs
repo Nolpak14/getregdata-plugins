@@ -13,20 +13,25 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stripForPlugin, findLeaks } from './transform.mjs';
+import { applyPluginEdits, renameSkills, RENAME } from './plugin-edits.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const CANON = path.resolve(process.env.GETREGDATA_REPO || path.join(ROOT, '..', 'getregdata'), 'skills');
 const CHECK = process.argv.includes('--check');
+// every skill of the canonical repo, shipped here or not
+const ALL_CANON = fs.readdirSync(CANON).filter((d) => fs.existsSync(path.join(CANON, d, 'SKILL.md')));
+const outName = (s) => RENAME[s] || s;
 
 // plugin folder -> skills it ships. registry-lookups = free skills that need no key at all
 // (keyed free skills join once they take their key through userConfig instead of $ENV).
+// Not shipped: vietnam-business (its only source is a private company's API with no stated terms).
 const PLUGINS = {
   'plugins/getregdata-registry-lookups': [
     'poland-company-registry', 'czech-company-registry', 'norway-company-registry', 'finland-company-registry',
     'france-company-lookup', 'latvia-company-registry', 'lithuania-company-registry', 'romania-company-registry',
     'vies-vat-validation', 'gleif-lei-lookup', 'sec-edgar-us', 'brazil-cnpj', 'costa-rica-hacienda',
     'dominican-republic-rnc', 'hong-kong-companies', 'israel-companies-registry', 'singapore-acra',
-    'thailand-dbd', 'vietnam-business', 'sanctions-pep-screening', 'icij-offshore-leaks',
+    'thailand-dbd', 'sanctions-pep-screening', 'icij-offshore-leaks',
     'eu-transparency-register', 'eu-financial-transparency', 'eu-ted-procurement', 'us-federal-awards',
     'world-bank-contracts',
   ],
@@ -42,11 +47,11 @@ function filesUnder(dir) {
   return out;
 }
 
-let drift = 0, copied = 0, leaks = 0;
+let drift = 0, copied = 0, leaks = 0, stale = 0;
 for (const [plugin, skills] of Object.entries(PLUGINS)) {
   const dest = path.join(ROOT, plugin, 'skills');
   const present = fs.existsSync(dest) ? fs.readdirSync(dest) : [];
-  for (const extra of present.filter((s) => !skills.includes(s))) {
+  for (const extra of present.filter((d) => !skills.map(outName).includes(d))) {
     drift++; console.log(`EXTRA   ${plugin}/skills/${extra} (not in the list)`);
     if (!CHECK) fs.rmSync(path.join(dest, extra), { recursive: true });
   }
@@ -55,13 +60,24 @@ for (const [plugin, skills] of Object.entries(PLUGINS)) {
     if (!fs.existsSync(path.join(src, 'SKILL.md'))) { console.error(`MISSING canonical skill ${s}`); process.exit(1); }
     for (const f of filesUnder(src)) {
       const rel = path.relative(src, f);
-      const to = path.join(dest, s, rel);
+      const to = path.join(dest, outName(s), rel);
       // SKILL.md and other text files get the directory build: no paid hand-offs (transform.mjs).
       const isText = /\.(md|txt|json|ya?ml)$/i.test(rel);
-      const want = isText ? stripForPlugin(norm(fs.readFileSync(f)), skills) : norm(fs.readFileSync(f));
+      let want = isText ? stripForPlugin(norm(fs.readFileSync(f)), skills) : norm(fs.readFileSync(f));
       if (isText) {
+        if (rel === 'SKILL.md') {
+          // skill-specific wording that is wrong inside this plugin (plugin-edits.mjs)
+          const ed = applyPluginEdits(s, want);
+          want = ed.text;
+          for (const m of ed.missing) { stale++; console.log(`STALE   ${s}: edit no longer matches: ${m}`); }
+        }
         const hit = findLeaks(want);
-        if (hit.length) { leaks++; console.log(`LEAK    ${plugin}/skills/${s}/${rel}: ${hit.join(', ')}`); }
+        // any backticked name of a canonical skill that this plugin does not ship
+        for (const m of want.matchAll(/`([a-z0-9]+(?:-[a-z0-9]+)+)`/g)) if (ALL_CANON.includes(m[1]) && !skills.includes(m[1])) hit.push(`unshipped skill ${m[1]}`);
+        // "the `x-y` skill" where x-y is not shipped in this plugin points nowhere (or at a paid skill)
+        for (const m of want.matchAll(/`([a-z0-9]+(?:-[a-z0-9]+)+)`\*{0,2} skill\b/g)) if (!skills.includes(m[1])) hit.push(`unshipped skill ${m[1]}`);
+        if (hit.length) { leaks++; console.log(`LEAK    ${plugin}/skills/${s}/${rel}: ${[...new Set(hit)].join(', ')}`); }
+        want = renameSkills(want);
       }
       const same = fs.existsSync(to) && norm(fs.readFileSync(to)) === want;
       if (same) continue;
@@ -72,7 +88,14 @@ for (const [plugin, skills] of Object.entries(PLUGINS)) {
       copied++;
     }
   }
+  // the README table lists exactly the shipped skills
+  const readme = norm(fs.readFileSync(path.join(ROOT, plugin, 'README.md')));
+  const listed = [...readme.matchAll(/^\| `([a-z0-9-]+)` \|/gm)].map((m) => m[1]);
+  const shippedNames = skills.map(outName);
+  for (const n of shippedNames.filter((n) => !listed.includes(n))) { stale++; console.log(`README  ${plugin}: ${n} is shipped but not in the table`); }
+  for (const n of listed.filter((n) => !shippedNames.includes(n))) { stale++; console.log(`README  ${plugin}: ${n} is in the table but not shipped`); }
 }
+if (stale) { console.error(`${stale} stale edit(s) or README row(s) - fix scripts/plugin-edits.mjs or the README`); process.exit(1); }
 if (leaks) { console.error(`${leaks} file(s) leak paid or method wording - add <!-- plugin:omit --> markers in the canonical skill`); process.exit(1); }
 if (CHECK) { console.log(drift ? `${drift} file(s) out of sync - run node scripts/sync.mjs` : 'in sync'); process.exit(drift ? 1 : 0); }
 console.log(`copied ${copied} file(s)`);

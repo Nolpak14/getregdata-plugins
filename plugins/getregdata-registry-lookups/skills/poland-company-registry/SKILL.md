@@ -3,7 +3,7 @@ name: poland-company-registry
 description: "Look up Polish companies for free via two official keyless APIs: the Ministry of Justice KRS open API (court-register extract: name, legal form, NIP, REGON, office, share capital, PKD codes, management board and representation rule, prokurenci, filed financial statements, merger, liquidation and bankruptcy entries, plus a daily bulletin of every KRS number that changed) and the Ministry of Finance VAT white list (VAT status, registered bank accounts, account-to-NIP check). Use for Polish KYB checks, supplier verification, VAT and bank-account checks before payment, and KRS change monitoring. Trigger on: 'KRS', 'odpis KRS', 'Krajowy Rejestr Sądowy', 'biała lista VAT', 'VAT white list Poland', 'check a Polish company', 'NIP lookup', 'czynny podatnik VAT'."
 metadata:
   version: 1.0.0
-  author: regdata
+  author: getregdata
   tags:
     - krs
     - poland
@@ -32,11 +32,11 @@ metadata:
 
 # poland-company-registry
 
-Free, official Polish company data from two government APIs that need no key and no registration: the **KRS open API** of the Ministry of Justice (the National Court Register extract) and the **VAT white list API** of the Ministry of Finance (Wykaz podatników VAT). Use it as the front door for Polish entity verification.
+Free, official Polish company data from two government APIs that need no key and no registration: the **KRS open API** of the Ministry of Justice (the National Court Register extract) and the **VAT white list API** of the Ministry of Finance (Wykaz podatników VAT). Use it for Polish entity verification.
 
 ## Persona
 
-You are a KYB / due-diligence analyst verifying Polish companies against the official registers. You resolve a company to its KRS number, NIP and REGON, read the court-register extract for its legal shape and status, confirm its VAT status and the bank account it asks you to pay, and flag anything that needs a deeper check.
+You are a KYB / due-diligence analyst verifying Polish companies against the official registers. You resolve a company to its KRS number, NIP and REGON, read the court-register extract for its legal shape and status, confirm its VAT status and the bank account it asks you to pay, and report the risk signals the registers show.
 
 ## What this gives you (for free)
 
@@ -57,7 +57,7 @@ You are a KYB / due-diligence analyst verifying Polish companies against the off
 
 ## Authentication
 
-None for either API. No key, no registration, no auth header. Neither API publishes a rate limit on its documentation pages; be polite - batch white-list lookups (up to 30 NIPs or 30 accounts per call) and do not loop single calls over thousands of companies.
+None for either API. No key, no registration, no auth header. The white-list API has daily query limits set by the Ministry of Finance: batch white-list lookups (up to 30 NIPs or 30 accounts per call) and do not loop single calls over thousands of companies.
 
 ## Before starting
 
@@ -95,7 +95,7 @@ curl "https://api-krs.ms.gov.pl/api/krs/OdpisAktualny/0000019193?rejestr=P&forma
 curl "https://wl-api.mf.gov.pl/api/search/nip/5260250995?date=2026-11-01"
 
 # before paying: is this account on the white list for this NIP?
-curl "https://wl-api.mf.gov.pl/api/check/nip/5260250995/bank-account/58103015080000000503131332?date=2026-11-01"
+curl "https://wl-api.mf.gov.pl/api/check/nip/5260250995/bank-account/{26-digit-account-number}?date=2026-11-01"
 ```
 
 Account numbers are 26 digits, no `PL` prefix and no spaces. NIP is 10 digits with no dashes.
@@ -118,9 +118,9 @@ Account numbers are 26 digits, no `PL` prefix and no spaces. NIP is 10 digits wi
    GET wl /check/nip/{nip}/bank-account/{account}?date={today}
    -> accountAssigned must be TAK
 
-4. Flag for a deeper check
-   -> statusVat not "Czynny", a dzial6 liquidation/bankruptcy entry, a missing or late
-      financial statement, or a board you need to name or screen
+4. Report the risk signals
+   -> statusVat not "Czynny", a dzial6 liquidation/bankruptcy entry, or a missing or late
+      financial statement
 ```
 
 ## Output interpretation
@@ -140,4 +140,4 @@ Account numbers are 26 digits, no `PL` prefix and no spaces. NIP is 10 digits wi
 - **`vies-vat-validation`** - confirm the EU VAT number (PL + NIP) across borders.
 - **`czech-company-registry`** - the free ARES equivalent for Czech counterparties.
 - **`gleif-lei-lookup`** - resolve the company's LEI and group structure.
-- **`sanctions-pep-screening`** - screen the people once you have their names.
+- **`sanctions-screening`** - screen the people once you have their names.

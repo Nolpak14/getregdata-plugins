@@ -1,9 +1,9 @@
 ---
 name: dominican-republic-rnc
-description: "Look up Dominican Republic companies for free by downloading the full national taxpayer registry (RNC padron) that DGII publishes as a public ZIP - no key, no login, no captcha. One ~22.5 MB file is the entire register: 783k+ taxpayers with RNC (Registro Nacional del Contribuyente), razon social (legal name), nombre comercial (trade name), actividad economica, estado (ACTIVO / SUSPENDIDO / DADO DE BAJA), and regimen. Download once, query locally by RNC number or by name. Use for KYB / know-your-business checks, Dominican counterparty verification, supplier onboarding, and Dominican company due diligence. Trigger on: 'RNC', 'Dominican Republic company lookup', 'DGII', 'consulta RNC', 'Registro Nacional del Contribuyente', 'razon social Dominican', 'is this Dominican company active', 'estado del contribuyente', 'Dominican taxpayer registry'."
+description: "Look up Dominican Republic companies for free by downloading the full national taxpayer registry (RNC padron) that DGII publishes as a public ZIP - no key, no login. One ~22.5 MB file is the entire register: 783k+ taxpayers with RNC (Registro Nacional del Contribuyente), razon social (legal name), nombre comercial (trade name), actividad economica, estado (ACTIVO / SUSPENDIDO / DADO DE BAJA), and regimen. Download once, query locally by RNC number or by name. Use for KYB / know-your-business checks, Dominican counterparty verification, supplier onboarding, and Dominican company due diligence. Trigger on: 'RNC', 'Dominican Republic company lookup', 'DGII', 'consulta RNC', 'Registro Nacional del Contribuyente', 'razon social Dominican', 'is this Dominican company active', 'estado del contribuyente', 'Dominican taxpayer registry'."
 metadata:
   version: 1.0.0
-  author: regdata
+  author: getregdata
   tags:
     - rnc
     - dgii
@@ -31,7 +31,7 @@ metadata:
 
 # dominican-republic-rnc
 
-Free, keyless Dominican Republic company data from the official DGII (Direccion General de Impuestos Internos) RNC padron. DGII publishes the **entire national taxpayer registry** as one public ZIP - no API key, no login, no captcha. You download the file once and query it locally by RNC number or by name. This is the same shape as the `sanctions-pep-screening` skill: fetch the full list, cache it, and match locally. Use it as the front door for Dominican entity verification.
+Free, keyless Dominican Republic company data from the official DGII (Direccion General de Impuestos Internos) RNC padron. DGII publishes the **entire national taxpayer registry** as one public ZIP - no API key, no login. You download the file once and query it locally by RNC number or by name. This is the same shape as the `sanctions-screening` skill: fetch the full list, cache it, and match locally. Use it for Dominican entity verification.
 
 ## Persona
 
@@ -39,14 +39,14 @@ You are a KYB / due-diligence analyst verifying Dominican companies against the 
 
 ## What this gives you (for free)
 
-- **The whole register in one file** - 783,582 rows, every taxpayer DGII holds, individuals and entities alike. No pagination, no per-lookup rate limit once you have the file.
+- **The whole register in one file** - 783,582 rows, every taxpayer DGII holds, individuals and entities alike. No pagination: once you have the file, every lookup is local.
 - **Per taxpayer** - `RNC` (9- or 11-digit taxpayer number), `Razon Social` (legal name), `Nombre Comercial` (trade name), `Actividad Economica` (business activity, Spanish free text), a registration `Fecha` (date), `Estado` (registration status), and `Regimen` (tax regime).
 
 The RNC padron is Dominican public open data published by DGII. Read-only.
 
 ## Authentication
 
-None. No API key, no registration, no auth, no captcha. **One caveat:** the download endpoint sometimes refuses scripted downloads (`403`). If it does, ask the user to download the ZIP in their browser from the URL below and give you the local file - do not try to get around the refusal.
+None. No API key, no registration, no auth. **One caveat:** the server sometimes answers `403`. If it does, stop: do not retry and do not try another route. Tell the user; they can get the file from DGII themselves and give you the local path.
 
 ## Before starting
 
@@ -62,7 +62,7 @@ One public file - download it once, keep it, and query it locally. Refresh perio
 |---|---|---|
 | DGII RNC padron | ZIP -> TXT | `https://dgii.gov.do/app/WebApps/Consultas/RNC/DGII_RNC.zip` |
 
-Save the ZIP (~22.5 MB) from that URL as `DGII_RNC.zip` with your usual HTTP client. If the server answers `403`, ask the user to download it in a browser and give you the file. The archive holds one text file, `DGII_RNC.TXT`; read it straight from the ZIP as below.
+Save the ZIP (~22.5 MB) from that URL as `DGII_RNC.zip` with your usual HTTP client. If the server answers `403`, stop and tell the user (see Authentication). The archive holds one text file, `DGII_RNC.TXT`; read it straight from the ZIP as below.
 
 **The file: `DGII_RNC.TXT`** - 783,582 rows, **pipe-delimited**, **no header row**, **Latin-1 (ISO-8859-1) encoded** (NOT UTF-8 - decode as latin-1 or names with accents break). Map columns **by position**:
 
@@ -112,14 +112,14 @@ with zipfile.ZipFile("DGII_RNC.zip") as z, z.open("DGII_RNC.TXT") as raw:
 ## Output interpretation
 
 - **Estado is the pass condition.** `ACTIVO` is the pass. `SUSPENDIDO`, `DADO DE BAJA` (struck off), `CESE TEMPORAL`, `ANULADO` and `RECHAZADO` are all adverse - stop and flag; a DADO DE BAJA taxpayer has been deregistered and should not be trading.
-- **Decode as Latin-1, not UTF-8.** The file is ISO-8859-1. Read it as UTF-8 and every accented name (Compania, Nunez, Peluqueria) corrupts. This is the single most common mistake.
+- **Decode as Latin-1, not UTF-8.** The file is ISO-8859-1. Read it as UTF-8 and every accented name (Compañía, Núñez, Peluquería) corrupts. This is the single most common mistake.
 - **No header row - map by position.** The TXT has no column titles; if you rely on names you will misalign. Columns 5-7 are always empty - skip them - and column 8 (`Fecha`) is blank on some rows.
 - **Name search is exact-text, not fuzzy.** You hold the whole register, so name search works (unlike the free Brazil CNPJ APIs) - but it is a local string match. Normalise case and accents and expect to match on either Razon Social or Nombre Comercial; a company often trades under a nombre comercial unlike its legal name.
-- **No owners / UBO in this file.** The padron gives entity identity, activity and status - it does **not** carry shareholders, partners or beneficial owners. For ownership, that is a separate data problem.
-- **Avoid the web consulta - use the bulk file.** DGII's online RNC lookup page carries a captcha. Do not scrape it. The bulk padron gives full coverage at zero cost.
+- **No owners / UBO in this file.** The padron gives entity identity, activity and status - it does **not** carry shareholders, partners or beneficial owners.
+- **Use the bulk file, not the web consulta.** DGII's online RNC lookup page is made for people, not for automated queries. Do not query it. The bulk padron gives full coverage.
 - **The file is a periodic snapshot, not real-time.** DGII refreshes the padron on its own cadence - a taxpayer registered or changed very recently may not yet appear. Re-download before signing off on anything time-sensitive.
 
 ## Related skills
 
-- **`brazil-cnpj`** - the other free, keyless Latin American front door; Brazilian company profile, situacao cadastral and qsa partners from Receita Federal open data.
+- **`brazil-cnpj`** - the other free, keyless Latin American lookup; Brazilian company profile, situacao cadastral and qsa partners from Receita Federal open data.
 - **`gleif-lei-lookup`** - resolve an entity's global LEI and its parent/child structure across borders, then pull the local record from the right national source (like this one).

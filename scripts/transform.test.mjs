@@ -57,7 +57,7 @@ test('findLeaks', () => {
   assert.ok(findLeaks('route to **`regdata-credit-risk`**').length > 0);
   assert.ok(findLeaks('the actor bypasses the CAPTCHA').length > 0);
   assert.deepEqual(findLeaks('the lookup page carries a captcha. Do not scrape it.'), []);
-  assert.deepEqual(findLeaks('RECOM sells the paid certified extract'), []);
+  assert.ok(findLeaks('RECOM sells the paid certified extract').length > 0); // paid pitches are reworded since 1.1.5
   assert.deepEqual(findLeaks('plain text about KRS'), []);
 });
 
@@ -126,4 +126,55 @@ test('trailing route-to-paid clause is cut, sentence kept', () => {
 test('front-door upsell fragments are dropped', () => {
   const out = stripForPlugin('Intro.\n\nThis is an open API. Its value is a clean, keyless front door to Hong Kong identity.\n\nThese are open APIs. Their value is a clean, keyless front door.\n\nKeep me.\n', []);
   assert.equal(out, 'Intro.\n\nKeep me.\n');
+});
+
+test('pointers to the publisher\'s own actors are removed, the useful part stays', () => {
+  const src = [
+    '---', 'name: s', 'description: "Look up X. Trigger on: \'x\'. The open-data API is free and keyless; for directors - and for jurisdictions with no free API - this skill points you to the paid ICRIS Cyber Search and the regdata registry actors."',
+    'metadata:', '  author: regdata', '---', '',
+    'Use it as the front door for X entity verification, and route to the paid ICRIS Cyber Search or the regdata actors when you need depth the free dataset does not carry.', '',
+    'brreg gives you only the flag - route to the regdata credit-risk actors.', '',
+    'Not in this source, and route to the Registro Nacional (or the regdata workflow skills) when needed.', '',
+    'A UBO can sit outside the tree. For real UBO, use the beneficial-ownership actors below.', '',
+  ].join('\n');
+  const out = stripForPlugin(src, []);
+  assert.deepEqual(findLeaks(out), []);
+  assert.ok(out.includes('The open-data API is free and keyless."'));
+  assert.ok(out.includes('  author: getregdata'));
+  assert.ok(out.includes('Use it for X entity verification.'));
+  assert.ok(out.includes('brreg gives you only the flag.'));
+  assert.ok(out.includes('route to the Registro Nacional when needed.'));
+  assert.ok(out.includes('A UBO can sit outside the tree.'));
+  assert.ok(!/regdata(?! *$)/m.test(out.replace(/getregdata/g, '')));
+});
+
+test('official register services are named without a paid pitch; commercial brands are dropped', () => {
+  const src = [
+    '# s', '',
+    'Those need the paid ICRIS Cyber Search.', '',
+    '```', '-> escalate to the paid BizFile Business Profile API', '```', '',
+    '- **`france-company-lookup`** - free French entity resolution before a deep Societe.com pull.', '',
+    'Three free options, all keyless:', '',
+    '- **BrasilAPI** - primary.',
+    '- **ReceitaWS** - keyless; it has a paid tier for scale.', '',
+    '| 1 | BrasilAPI | `GET https://brasilapi.com.br/api/cnpj/v1/{cnpj}` |',
+    '| 3 | ReceitaWS | `GET https://receitaws.com.br/v1/cnpj/{cnpj}` |', '',
+  ].join('\n');
+  const out = stripForPlugin(src, ['france-company-lookup']);
+  assert.deepEqual(findLeaks(out), []);
+  assert.ok(out.includes("Those need ICRIS, the Companies Registry's own search service."));
+  assert.ok(out.includes("-> escalate to ACRA's BizFile Business Profile service"));
+  assert.ok(out.includes('free French entity resolution by name, SIREN or director.'));
+  assert.ok(out.includes('Two free options, both keyless:'));
+  assert.ok(out.includes('BrasilAPI'));
+  assert.ok(!/receitaws/i.test(out));
+});
+
+test('findLeaks flags own-brand, actor, paid-pitch and front-door wording', () => {
+  for (const s of ['route to the regdata actors', 'use the UBO actor', 'it has a paid tier', 'the paid X search', 'issued for a fee', 'the free front door', 'OpenSanctions has it', 'a Societe.com pull']) {
+    assert.ok(findLeaks(s).length > 0, s);
+  }
+  for (const s of ['author: getregdata', 'PaidUp capital', 'not a commercial aggregator', 'free reuse, no licence fee']) {
+    assert.deepEqual(findLeaks(s), [], s);
+  }
 });

@@ -1,9 +1,9 @@
 ---
 name: vies-vat-validation
-description: "Validate any EU VAT number for free via the official EU VIES service - confirm a counterparty's VAT registration, get the registered name and address (where the member state shares it), and obtain a consultation number as audit proof. Use as the first step of a KYB / KYC / AML check: validate the VAT, then pull the full registry record. Also validates EU EORI (customs/trade) numbers via the official EOS service. Trigger on: 'validate VAT number', 'check EU VAT', 'VIES', 'is this VAT valid', 'VAT number lookup', 'verify a VAT registration', 'EU VAT check', 'validate EORI number', 'EORI check'. VIES is keyless and free; for the full company record it routes to the free national skills."
+description: "Validate any EU VAT number for free via the official EU VIES service - confirm a counterparty's VAT registration, get the registered name and address (where the member state shares it), and obtain a consultation number as audit proof. Use as the first step of a KYB / KYC / AML check: validate the VAT, then look the company up in its national register. Also validates EU EORI (customs/trade) numbers via the official EOS service. Trigger on: 'validate VAT number', 'check EU VAT', 'VIES', 'is this VAT valid', 'VAT number lookup', 'verify a VAT registration', 'EU VAT check', 'validate EORI number', 'EORI check'. VIES is keyless and free."
 metadata:
   version: 1.0.0
-  author: regdata
+  author: getregdata
   tags:
     - vies
     - vat
@@ -32,11 +32,11 @@ metadata:
 
 # vies-vat-validation
 
-Free, official EU VAT-number validation via VIES (VAT Information Exchange System). This is the cheapest, fastest first move in any KYB check: confirm the counterparty's VAT is real and active across all 27 member states, capture an audit-proof consultation number, then spend on a registry pull only for entities that check out. No key, no registration.
+Free, official EU VAT-number validation via VIES (VAT Information Exchange System). A fast first step in a KYB check: confirm the counterparty's VAT is real and active across all 27 member states and capture an audit-proof consultation number. No key, no registration.
 
 ## Persona
 
-You are a KYB / AML analyst onboarding an EU counterparty. Before pulling (and paying for) a full registry record, you validate the VAT number against the member state's own system through VIES, capture the name/address it returns, and record a consultation number as evidence the check was performed.
+You are a KYB / AML analyst onboarding an EU counterparty. Before any other registry work, you validate the VAT number against the member state's own system through VIES, capture the name/address it returns, and record a consultation number as evidence the check was performed.
 
 ## What this gives you (for free)
 
@@ -65,14 +65,14 @@ Base URL: `https://ec.europa.eu/taxation_customs/vies/rest-api`
 # Simple validation
 curl "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/DE/vat/811569869"
 
-# With a consultation number (proof of check) - supply your own VAT as requester
+# With a consultation number (proof of check) - the requester is the user's own VAT number: ask for it, never invent one
 curl -X POST "https://ec.europa.eu/taxation_customs/vies/rest-api/check-vat-number" \
   -H "Content-Type: application/json" \
   -d '{"countryCode":"DE","vatNumber":"811569869",
-       "requesterMemberStateCode":"PL","requesterNumber":"5260250274"}'
+       "requesterMemberStateCode":"<requester country code>","requesterNumber":"<requester VAT number>"}'
 ```
 
-Coverage: the 27 member states, plus `XI` for Northern Ireland and `EL` for Greece. **`GB` (Great Britain) is not in VIES** since Brexit - for a UK company use `companies-house-uk` instead.
+Coverage: the 27 member states, plus `XI` for Northern Ireland and `EL` for Greece. **`GB` (Great Britain) is not in VIES** since Brexit, so a UK company cannot be validated here.
 
 ## Workflow: VAT-first KYB
 
@@ -85,9 +85,8 @@ Coverage: the 27 member states, plus `XI` for Northern Ireland and `EL` for Gree
    POST /check-vat-number with your own requesterMemberStateCode + requesterNumber
    -> record the requestIdentifier (consultation number) and requestDate
 
-3. Route to the full record using the countryCode
-   -> pull directors / beneficial owners / financials from the right national source
-      (the matching national skill where one exists)
+3. If the user also wants the company's register record
+   -> use the matching national skill (by countryCode) where this plugin has one
 ```
 
 ## Output interpretation
@@ -115,9 +114,9 @@ curl -s "https://ec.europa.eu/taxation_customs/dds2/eos/validation/services/vali
       </soapenv:Envelope>'
 ```
 
-**Gotchas:** unlike VAT, a valid EORI usually returns **no** name/address (publication is opt-in, and most operators opt out) - so EORI confirms existence, rarely identity. GB (UK) EORIs are not in this EU service post-Brexit (HMRC has a separate checker). EORI demand is much lower than VAT - it only matters for cross-border goods traders.
+**Gotchas:** unlike VAT, a valid EORI usually returns **no** name/address (publication is opt-in, and most operators opt out) - so EORI confirms existence, rarely identity. GB (UK) EORIs are not in this EU service post-Brexit (HMRC has a separate checker). EORI only matters for cross-border goods traders.
 
 ## Related skills
 
-- **`sanctions-pep-screening`** - screen the entity and its people once the VAT confirms who they are.
+- **`sanctions-screening`** - screen the entity and its people once the VAT confirms who they are.
 - **`gleif-lei-lookup`** - resolve the entity to its global LEI and corporate structure.

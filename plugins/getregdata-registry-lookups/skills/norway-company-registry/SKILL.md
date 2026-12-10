@@ -3,7 +3,7 @@ name: norway-company-registry
 description: "Look up Norwegian companies for free via the official Brønnøysundregistrene (Enhetsregisteret) open data API - company profile, organisasjonsnummer, organisasjonsform, NACE/næringskode, registered address, employee count, board and officers (roller), sub-entities, and bankruptcy/dissolution status flags. Use for KYB / know-your-business checks, counterparty verification, director discovery, and Norwegian company due diligence. Trigger on: 'Brreg', 'Brønnøysund', 'Enhetsregisteret', 'Norway company lookup', 'check a Norwegian company', 'organisasjonsnummer', 'Norwegian org number', 'Norway directors', 'is this Norwegian company bankrupt'."
 metadata:
   version: 1.0.0
-  author: regdata
+  author: getregdata
   tags:
     - brreg
     - bronnoysund
@@ -31,7 +31,7 @@ metadata:
 
 # norway-company-registry
 
-Free, official Norwegian company data from the Brønnøysundregistrene (Enhetsregisteret) open data API. This skill needs no API key at all - the standard endpoints are wide open. Use it as the front door for Norwegian entity verification.
+Free, official Norwegian company data from the Brønnøysundregistrene (Enhetsregisteret) open data API. This skill needs no API key at all - the standard endpoints are wide open. Use it for Norwegian entity verification.
 
 ## Persona
 
@@ -111,7 +111,7 @@ curl "https://data.brreg.no/enhetsregisteret/api/enheter/923609016/roller"
 
 ## Output interpretation
 
-**Status flags are booleans, not dates.** `konkurs: true` = bankruptcy proceedings are open. `underAvvikling: true` = voluntary dissolution. `underTvangsavviklingEllerTvangsopplosning: true` = compulsory liquidation. All three false is the clean result; combine konkurs with underAvvikling for a full "distressed" read. For the *detail* of an insolvency proceeding (case dates, creditors) brreg gives you only the flag - route to the regdata credit-risk actors.
+**Status flags are booleans, not dates.** `konkurs: true` = bankruptcy proceedings are open. `underAvvikling: true` = voluntary dissolution. `underTvangsavviklingEllerTvangsopplosning: true` = compulsory liquidation. All three false is the clean result; combine konkurs with underAvvikling for a full "distressed" read. For the *detail* of an insolvency proceeding (case dates, creditors) brreg gives you only the flag.
 
 **Pagination is Spring HATEOAS.** A list response wraps results in `_embedded.enheter[]` (or `_embedded.underenheter[]`), with a `page` object (`size`, `totalElements`, `totalPages`, `number`) and a `_links.next` to walk. Default page size is 20; set `size=` to widen. The **maximum reachable result set is 10,000 records per query** - narrow the filter rather than paging past it.
 
@@ -125,5 +125,5 @@ curl "https://data.brreg.no/enhetsregisteret/api/enheter/923609016/roller"
 
 - **`gleif-lei-lookup`** - resolve an entity's global LEI and its parent/child structure across borders, then pull the local record from the right national source (like this one).
 - **`sec-edgar-us`** - free US filings and issuer data once the entity is identified.
-- **`france-company-lookup`** - free French entity resolution before a deep Societe.com pull.
-- **`sanctions-pep-screening`** - screen the board members and officers you found here against sanctions and PEP lists.
+- **`france-company-lookup`** - free French entity resolution by name, SIREN or director.
+- **`sanctions-screening`** - screen the board members and officers you found here against the official sanctions lists.

@@ -3,7 +3,7 @@ name: sec-edgar-us
 description: "Look up U.S. public companies for free via the official SEC EDGAR APIs - company submissions and filing history (10-K, 10-Q, 8-K, Form 4), XBRL financial facts (assets, revenue, net income), ticker-to-CIK resolution, and full-text search across filings 2001-present. Use for KYB / know-your-business checks on SEC-registered issuers, financial due diligence, filing monitoring, and reading audited financials straight from the source. Trigger on: 'SEC EDGAR', 'SEC filings', 'find a 10-K', '10-Q', '8-K', 'CIK lookup', 'ticker to CIK', 'company financials from SEC', 'XBRL facts', 'is this a public company', 'US public company lookup'."
 metadata:
   version: 1.0.0
-  author: regdata
+  author: getregdata
   tags:
     - sec
     - edgar
@@ -31,7 +31,7 @@ metadata:
 
 # sec-edgar-us
 
-Free, official U.S. company data from the SEC EDGAR APIs. This skill needs no API key - just a declarative `User-Agent` header. Use it as the front door for U.S. public-company verification and financial due diligence.
+Free, official U.S. company data from the SEC EDGAR APIs. This skill needs no API key - just a declarative `User-Agent` header. Use it for U.S. public-company verification and financial due diligence.
 
 ## Persona
 
@@ -48,10 +48,10 @@ Data is U.S. government work in the public domain - free reuse, no licence fee. 
 
 ## Authentication
 
-None - no key, no registration. But the SEC **requires a declarative `User-Agent`** identifying your app and a contact email, in the format `Sample Company Name AdminContact@example.com`. A missing or empty `User-Agent` returns `403 Forbidden`. Stay under the fair-access limit of **10 requests per second** (no burst); abuse triggers a temporary IP block.
+None - no key, no registration. But the SEC **requires a declarative `User-Agent`** identifying your app and a contact email, in the format `Sample Company Name AdminContact@example.com`. Ask the user which name and contact e-mail to declare; never make one up. A missing or empty `User-Agent` returns `403 Forbidden`. Stay under the fair-access limit of **10 requests per second** (no burst); abuse triggers a temporary IP block.
 
 ```bash
-export SEC_UA="registry-lookups-plugin admin@example.com"
+export SEC_UA="<company or app name> <contact e-mail>"   # ask the user for both
 curl -H "User-Agent: $SEC_UA" \
   "https://data.sec.gov/submissions/CIK0000320193.json"
 ```
@@ -116,9 +116,9 @@ curl -H "User-Agent: $SEC_UA" \
 
 **Full-text search is 2001-present only** and returns Elasticsearch-shaped JSON: read `hits.total.value` for the count and iterate `hits.hits[]._source` (fields `display_names`, `cik`, `form`/`file_type`, `file_date`, `adsh` = accession, `sics`, `biz_locations`). Pre-2001 filings will not appear here - use submissions instead.
 
-**403 means the `User-Agent` is the problem.** A `403 Forbidden` on any endpoint almost always means a missing, empty, or non-declarative `User-Agent`. Set it before diagnosing anything else. A sustained `403`/throttle after many calls means you crossed 10 req/s - back off, there is no burst allowance.
+**A `403` usually means no `User-Agent` was declared.** The SEC answers `403 Forbidden` when the header is missing or empty. If it persists with the contact the user gave, or appears after many calls (the limit is 10 requests per second), stop and tell the user.
 
 ## Related skills
 
 - **`gleif-lei-lookup`** - resolve a public company to its global LEI and its parent/child structure across borders before or after the EDGAR pull.
-- **`sanctions-pep-screening`** - screen the officers, insiders (Form 4), and beneficial owners you found against sanctions and PEP lists.
+- **`sanctions-screening`** - screen the officers, insiders (Form 4), and beneficial owners you found against the official sanctions lists.

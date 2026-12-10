@@ -3,7 +3,7 @@ name: israel-companies-registry
 description: "Look up Israeli companies for free via the official Israel Corporations Authority (Rasham HaChavarot) open data on data.gov.il - company number, Hebrew and English name, company type, active/struck-off status, violating-company flag, registration date, purpose, and registered address. Fully keyless, no auth. Use for KYB / know-your-business checks, counterparty verification, and Israeli company due diligence. Trigger on: 'Israel company lookup', 'Israeli companies registrar', 'Rasham HaChavarot', 'rasham hachavarot', 'ICA', 'company number Israel', 'is this Israeli company active', 'Israeli company struck off', 'mispar chevra'."
 metadata:
   version: 1.0.0
-  author: regdata
+  author: getregdata
   tags:
     - israel
     - ica
@@ -29,7 +29,7 @@ metadata:
 
 # israel-companies-registry
 
-Free, official Israeli company data from the Israel Corporations Authority (ICA / Rasham HaChavarot), published as an open dataset on the government open-data portal data.gov.il. This skill needs no API key at all - the CKAN datastore is wide open. Use it as the front door for Israeli entity verification.
+Free, official Israeli company data from the Israel Corporations Authority (ICA / Rasham HaChavarot), published as an open dataset on the government open-data portal data.gov.il. This skill needs no API key at all - the CKAN datastore is wide open. Use it for Israeli entity verification.
 
 ## Persona
 
@@ -120,4 +120,4 @@ For large or joined pulls, CKAN also exposes `datastore_search_sql?sql=...`; the
 
 - **`norway-company-registry`** - free Brønnøysund (Enhetsregisteret) lookup; Norwegian entity profile, board and bankruptcy flags.
 - **`gleif-lei-lookup`** - resolve an entity's global LEI and its parent/child structure across borders, then pull the local record from the right national source (like this one).
-- **`sanctions-pep-screening`** - screen the company and any people you found here against sanctions and PEP lists.
+- **`sanctions-screening`** - screen the company and any people you found here against the official sanctions lists.

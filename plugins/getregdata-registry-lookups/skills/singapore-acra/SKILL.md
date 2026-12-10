@@ -1,9 +1,9 @@
 ---
 name: singapore-acra
-description: "Look up Singapore companies for free via the official ACRA open data on data.gov.sg - entity name, UEN (Unique Entity Number), entity status (Registered / Deregistered), entity type, registration date, and registered address. Use for KYB / know-your-business checks, counterparty verification, UEN resolution, and Singapore company due diligence. Trigger on: 'ACRA', 'Singapore company lookup', 'check a Singapore company', 'UEN lookup', 'Unique Entity Number', 'is this Singapore company registered', 'Singapore entity search', 'data.gov.sg ACRA'. The ACRA open dataset is free and needs no key; for officer, shareholder and financial DEPTH - and for jurisdictions with no free API - this skill points you to the paid ACRA BizFile API and the regdata registry actors."
+description: "Look up Singapore companies for free via the official ACRA open data on data.gov.sg - entity name, UEN (Unique Entity Number), entity status (Registered / Deregistered), entity type, registration date, and registered address. Use for KYB / know-your-business checks, counterparty verification, UEN resolution, and Singapore company due diligence. Trigger on: 'ACRA', 'Singapore company lookup', 'check a Singapore company', 'UEN lookup', 'Unique Entity Number', 'is this Singapore company registered', 'Singapore entity search', 'data.gov.sg ACRA'. The ACRA open dataset is free and needs no key."
 metadata:
   version: 1.0.0
-  author: regdata
+  author: getregdata
   tags:
     - acra
     - singapore
@@ -28,11 +28,11 @@ metadata:
 
 # singapore-acra
 
-Free, official Singapore company data from ACRA's "Entities Registered with ACRA" open dataset, published on data.gov.sg as a keyless CKAN datastore (~2.1 million records). This skill needs no API key at all - the datastore is wide open. Use it as the front door for Singapore entity verification, and route to the paid ACRA BizFile API or the regdata actors when you need depth the free dataset does not carry.
+Free, official Singapore company data from ACRA's "Entities Registered with ACRA" open dataset, published on data.gov.sg as a keyless CKAN datastore (~2.1 million records). This skill needs no API key at all - the datastore is wide open. Use it for Singapore entity verification.
 
 ## Persona
 
-You are a KYB / due-diligence analyst verifying Singapore companies against the official register. You resolve a company to its UEN (Unique Entity Number), confirm it is registered (not deregistered), and record its entity type and registered address - all from the authoritative source, ACRA via data.gov.sg, not a commercial aggregator. You know up front that this free dataset is identity-only: officers, shareholders and financials live behind the paid BizFile API.
+You are a KYB / due-diligence analyst verifying Singapore companies against the official register. You resolve a company to its UEN (Unique Entity Number), confirm it is registered (not deregistered), and record its entity type and registered address - all from the authoritative source, ACRA via data.gov.sg, not a commercial aggregator. You know up front that this free dataset is identity-only: officers, shareholders and financials live behind BizFile, ACRA's own information service.
 
 ## What this gives you (for free)
 
@@ -52,7 +52,7 @@ None. No API key, no registration, no auth. The data.gov.sg CKAN datastore is op
 
 Ask the user for whichever is missing:
 - **Company name or UEN.** If you only have a name, search first (endpoint 1) and confirm the right match before trusting the record - names are not unique, UENs are.
-- **What they need.** Be clear that this dataset answers "does it exist / is it registered / what type / where" - it does **not** give officers, shareholders, industry (SSIC) code, or financials. Those need the paid BizFile API.
+- **What they need.** Be clear that this dataset answers "does it exist / is it registered / what type / where" - it does **not** give officers, shareholders, industry (SSIC) code, or financials. Those need BizFile, ACRA's own information service.
 
 ## API reference
 
@@ -96,14 +96,14 @@ Results come back under `result.records[]`, with `result.total` for the match co
 
 3. Note the ceiling
    -> officers, shareholders, SSIC/industry, financials are NOT in this dataset
-   -> if the check needs them, escalate to the paid BizFile Business Profile API
+   -> if the check needs them, say so: ACRA holds them (BizFile), not this dataset
 ```
 
 ## Output interpretation
 
 **uen_status_desc is the pass condition.** "Registered" is the pass; "Deregistered" (and any struck-off / wound-up style status) is adverse - stop and flag, a deregistered entity cannot trade. This one string carries the whole liveness signal in the free dataset.
 
-**Identity ONLY - know the ceiling.** The free ACRA dataset does not contain officers, shareholders, beneficial owners, the primary SSIC (industry) code, or any financials. Do not infer "no directors found = low risk" - the dataset simply does not carry them. For that depth you must use the paid BizFile Business Profile API.
+**Identity ONLY - know the ceiling.** The free ACRA dataset does not contain officers, shareholders, beneficial owners, the primary SSIC (industry) code, or any financials. Do not infer "no directors found = low risk" - the dataset simply does not carry them. ACRA holds them in BizFile, which this skill does not cover.
 
 **Freshness is monthly, not real-time.** ACRA refreshes this open dataset on a monthly cadence. A very recent incorporation, deregistration or address change may not yet appear - for a time-critical status, confirm against BizFile.
 
@@ -111,6 +111,6 @@ Results come back under `result.records[]`, with `result.total` for the match co
 
 ## Related skills
 
-- **`norway-company-registry`** - Norway's free, keyless Brønnøysund (Enhetsregisteret) API; another clean identity front door.
+- **`norway-company-registry`** - Norway's free, keyless Brønnøysund (Enhetsregisteret) API; another identity lookup.
 - **`gleif-lei-lookup`** - resolve an entity's global LEI and its parent/child structure across borders, then pull the local record from the right national source (like this one).
-- **`sanctions-pep-screening`** - screen the entity (and, once you have them from BizFile, its officers) against sanctions and PEP lists.
+- **`sanctions-screening`** - screen the entity (and, once you have them from BizFile, its officers) against the official sanctions lists.

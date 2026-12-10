@@ -1,9 +1,9 @@
 ---
 name: world-bank-contracts
-description: "Search World Bank-financed contracts and projects for free via the official World Bank Search API - find which World Bank contracts a company has won, who won World Bank contracts, contract-award amounts and winning suppliers, development-finance projects by country/sector, and awards by supplier country. Use for KYB / due-diligence credibility signals (which World Bank contracts has this company won) and for development-finance supplier lead generation. Trigger on: 'World Bank contracts', 'World Bank projects', 'development finance', 'contract awards', 'who won World Bank contracts', 'World Bank supplier lookup', 'World Bank-financed contract', 'which World Bank contracts did this company win', 'World Bank procurement', 'IBRD/IDA contract'. The World Bank Search API is free and keyless; to resolve the winning company it routes to the free registry skills."
+description: "Search World Bank-financed contracts and projects for free via the official World Bank Search API - find which World Bank contracts a company has won, who won World Bank contracts, contract-award amounts and winning suppliers, development-finance projects by country/sector, and awards by supplier country. Use for KYB / due-diligence credibility signals (which World Bank contracts has this company won) and for development-finance supplier lead generation. Trigger on: 'World Bank contracts', 'World Bank projects', 'development finance', 'contract awards', 'who won World Bank contracts', 'World Bank supplier lookup', 'World Bank-financed contract', 'which World Bank contracts did this company win', 'World Bank procurement', 'IBRD/IDA contract'. The World Bank Search API is free and keyless."
 metadata:
   version: 1.0.0
-  author: regdata
+  author: getregdata
   tags:
     - free-api
     - procurement
@@ -14,7 +14,6 @@ metadata:
     - development-finance
     - contract-awards
     - kyb
-    - government-registry
   triggers:
     - "search World Bank contracts"
     - "World Bank supplier lookup"
@@ -29,7 +28,7 @@ metadata:
 
 # world-bank-contracts
 
-Free, official World Bank data from the World Bank Search API - the public search layer over the Bank's operations, covering every IBRD/IDA project and the contract awards financed under them. This skill needs no API key: the Projects and Contract-awards endpoints are fully open. Use it to see which World Bank-financed contracts a company has won (a due-diligence credibility signal) and to mine development-finance suppliers for lead generation, then route to the registry skills to resolve the winning company.
+Free, official World Bank data from the World Bank Search API - the public search layer over the Bank's operations, covering every IBRD/IDA project and the contract awards financed under them. This skill needs no API key: the Projects and Contract-awards endpoints are fully open. Use it to see which World Bank-financed contracts a company has won (a due-diligence credibility signal) and to mine development-finance suppliers for lead generation.
 
 ## Persona
 
@@ -46,7 +45,7 @@ Licence: CC BY 4.0 (attribution). Read-only.
 
 ## Authentication
 
-None - no key, no registration. Both endpoints return clean `200`s over plain `GET`. There is no per-request key or log API; the service is fair-use with per-IP throttling only, so keep request rates reasonable and paginate rather than hammering.
+None - no key, no registration. Both endpoints return clean `200`s over plain `GET`. The service is fair-use: keep request rates low and paginate.
 
 ```bash
 curl "https://search.worldbank.org/api/contractdata?format=json&qterm=Siemens&rows=20"
@@ -100,12 +99,12 @@ curl "https://search.worldbank.org/api/v2/projects?format=json&countryshortname=
 
 5. Paginate + resolve the supplier
    walk os/rows until you have every award (1000-row cap per request)
-   -> take supp_name + supplier_countryshortname -> the registry skills to confirm the entity
+   -> to verify a supplier as a legal entity, use the national skill for its country where this plugin has one
 ```
 
 ## Output interpretation
 
-**`qterm` is fuzzy - dedupe the supplier.** The match is loose free text, and one company appears under many spellings, local suffixes, and subsidiary names across countries. Narrow with `supplier_countryshortname` and treat a name hit as a candidate, then resolve it to a legal entity via the registry skills before asserting "this company won X" - do not sum awards across name variants without confirming they are the same entity.
+**`qterm` is fuzzy - dedupe the supplier.** The match is loose free text, and one company appears under many spellings, local suffixes, and subsidiary names across countries. Narrow with `supplier_countryshortname` and treat a name hit as a candidate, then confirm which legal entity it is before asserting "this company won X" - do not sum awards across name variants without confirming they are the same entity.
 
 **Multi-supplier awards are parallel arrays.** A contract split across several suppliers returns `supp_name[]` and `supplier_contr_amount[]` as arrays that align index-wise (with a nested `suppinfo[]` per supplier). The value one company received is its element of `supplier_contr_amount[]`, not `total_contr_amnt` - reading the total as one supplier's share overstates its win on shared contracts.
 

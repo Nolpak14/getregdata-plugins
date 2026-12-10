@@ -3,9 +3,9 @@ name: eu-transparency-register
 description: "Check whether a company or organisation lobbies the EU institutions - for free, keyless - using the official EU Transparency Register. Find registered interest representatives (lobbyists), which EU legislative files an organisation lobbies on, how much it declares spending on EU lobbying, how many lobbyists it fields, and whether it holds European Parliament access badges. This is an influence / reputational / ESG due-diligence lane, NOT a company registry. Trigger on: 'EU lobbying', 'transparency register', 'interest representatives', 'EU lobby register', 'influence due diligence', 'does this company lobby the EU', 'EU lobbying spend', 'interest representative check', 'European Parliament access badge', 'who lobbies Brussels'. The register is a bulk daily XML dump - download once, then filter and match locally by name, country, and category."
 metadata:
   version: 1.0.0
-  author: regdata
+  author: getregdata
   tags:
-    - free-api
+    - open-data
     - due-diligence
     - lobbying
     - eu
@@ -34,7 +34,7 @@ many lobbyists does it field, and does it hold European Parliament access badges
 it is not a company registry and does not confirm a company exists or trades.
 
 The register is published as a **bulk daily XML dump**, not a per-name query API.
-The skill is the same pattern as `sanctions-pep-screening`: download the full file
+The skill is the same pattern as `sanctions-screening`: download the full file
 once, cache it, then filter and match locally by name, country, and category.
 
 ## Persona
@@ -150,5 +150,5 @@ self-declared financial / lobbying-cost blocks.
   active on both sides of the Atlantic.
 - **`gleif-lei-lookup`** - resolve a matched lobbyist to its global LEI and
   parent/child structure across borders.
-- **`sanctions-pep-screening`** - screen the organisation and its owners/officers
+- **`sanctions-screening`** - screen the organisation and its owners/officers
   against the official sanctions lists, using the same download-and-match pattern.

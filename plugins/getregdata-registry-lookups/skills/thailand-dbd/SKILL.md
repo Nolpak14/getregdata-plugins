@@ -3,7 +3,7 @@ name: thailand-dbd
 description: "Look up Thai companies for free via the official DBD OpenAPI (Department of Business Development, กรมพัฒนาธุรกิจการค้า) - juristic person profile by 13-digit registration number: NameTH, NameEN, Type, RegisterDate, Status, RegisterCapital, PaidUpCapital, BranchName, structured Address, and Objective (TSIC code). Use for KYB / know-your-business checks, counterparty verification, and Thai company due diligence. Trigger on: 'DBD', 'Thailand company lookup', 'check a Thai company', 'juristic person', 'Thai company registration', 'Thai company number', 'is this Thai company active', 'กรมพัฒนาธุรกิจการค้า'."
 metadata:
   version: 1.0.0
-  author: regdata
+  author: getregdata
   tags:
     - dbd
     - thailand
@@ -27,7 +27,7 @@ metadata:
 
 # thailand-dbd
 
-Free, official Thai company data from the DBD OpenAPI, run by Thailand's Department of Business Development (กรมพัฒนาธุรกิจการค้า, DBD) under the Ministry of Commerce. This skill needs **no API key at all** - the public OpenAPI is keyless. Use it as the front door for Thai entity verification.
+Free, official Thai company data from the DBD OpenAPI, run by Thailand's Department of Business Development (กรมพัฒนาธุรกิจการค้า, DBD) under the Ministry of Commerce. This skill needs **no API key at all** - the public OpenAPI is keyless. Use it for Thai entity verification.
 
 ## Persona
 
@@ -51,23 +51,22 @@ curl "https://openapi.dbd.go.th/api/v1/juristic_person/0105500002383"
 
 Rate limits are undocumented; be polite and batch large jobs. If the API starts refusing requests, slow down or stop - do not try to get around it.
 
-**Optional richer path (free registration, some paid endpoints).** A separate GDX API at `https://api.egov.go.th/ws/dbd/juristic/v4/` adds **name search**, shareholders and financials, but needs a **free registered consumer key** obtained through the DGA GDX portal. Its financial-statement and certified-document endpoints can be **paid/gated**. Register for it only if you need name-to-ID resolution or ownership/financials that the keyless OpenAPI does not expose.
+**Not in this API.** Name search, shareholders and financials are held by the government GDX service (`api.egov.go.th`), which needs a registered key. This skill does not use it.
 
 ## Before starting
 
 Ask the user for whichever is missing:
-- **13-digit juristic person registration number.** The public OpenAPI is **ID-lookup only** - it has no name search. If the user has only a company name, you must resolve the number another way first (see gotchas).
+- **13-digit juristic person registration number.** The public OpenAPI is **ID-lookup only** - it has no name search. If the user has only a company name, you must resolve the number another way first (see "No name search" below).
 - **What they need** - just "is it real/active", or the full profile (identity + capital + status + objective + address).
 
 ## API reference
 
-Base URLs: `https://openapi.dbd.go.th` (keyless) · `https://opendata.dbd.go.th` (bulk CSV) · `https://api.egov.go.th/ws/dbd/juristic/v4` (free GDX key, richer).
+Base URLs: `https://openapi.dbd.go.th` (keyless) · `https://opendata.dbd.go.th` (bulk CSV).
 
 | # | Purpose | Method + path | Example |
 |---|---|---|---|
 | 1 | Juristic person by 13-digit ID | `GET /api/v1/juristic_person/{id}` | `/api/v1/juristic_person/0105500002383` |
 | 2 | Bulk open data (23 CSV datasets) | download from `opendata.dbd.go.th` | (no key) |
-| 3 | Name search / shareholders / financials | GDX `v4` endpoints | (needs free GDX key) |
 
 **curl pattern** (keyless, ID lookup):
 
@@ -83,7 +82,7 @@ curl "https://openapi.dbd.go.th/api/v1/juristic_person/0105500002383"
 ```
 1. Get the number
    You need the 13-digit OrganizationJuristicID up front.
-   (name -> ID needs the GDX v4 name search or the opendata CSVs; the public OpenAPI has none)
+   (name -> ID needs the opendata CSVs; the public OpenAPI has no name search)
 
 2. Confirm the entity is real
    GET /api/v1/juristic_person/{id}
@@ -106,11 +105,11 @@ curl "https://openapi.dbd.go.th/api/v1/juristic_person/0105500002383"
 
 **Dates are Gregorian YYYYMMDD.** `RegisterDate` is a plain `YYYYMMDD` string on the Gregorian calendar - not the Thai Buddhist-era year. Parse accordingly.
 
-**No board / beneficial-owner feed on the keyless API.** The public OpenAPI gives the profile, not directors or shareholders / beneficial owners. Ownership needs the GDX `v4` path (shareholders) - and even that is not a full UBO feed.
+**No board / beneficial-owner feed on the keyless API.** The public OpenAPI gives the profile, not directors or shareholders / beneficial owners. Ownership is not available through this skill.
 
-**No name search on the public OpenAPI.** `GET` for a name returns 404 - name-to-ID resolution needs the GDX `v4` name search (free key) or the `opendata.dbd.go.th` bulk CSVs. State this to the user rather than guessing an ID.
+**No name search on the public OpenAPI.** `GET` for a name returns 404 - name-to-ID resolution needs the `opendata.dbd.go.th` bulk CSVs. State this to the user rather than guessing an ID.
 
 ## Related skills
 
-- **`singapore-acra`** - the neighbouring ASEAN registry (ACRA / BizFile) for Singapore entity verification.
+- **`singapore-acra`** - the neighbouring ASEAN registry (ACRA) for Singapore entity verification.
 - **`gleif-lei-lookup`** - map a Thai juristic person number to a global LEI and its parent/child structure across borders.

@@ -1,9 +1,9 @@
 ---
 name: france-company-lookup
-description: "Look up French companies for free via the official DINUM 'Recherche d'entreprises' API - no key, no registration - returning identity (SIREN, nom_complet), registered office (siege address, SIRET, code postal, departement), NAF/APE activity code, legal form, headcount band, creation date, active/ceased status, and directors (dirigeants). Backed by INSEE Sirene + INPI RNE open data. Use for KYB / know-your-business checks, SIREN/SIRET resolution, French company verification, director discovery, and top-of-funnel France due diligence. Trigger on: 'France company lookup', 'SIREN lookup', 'SIRET', 'check a French company', 'recherche entreprise', 'French directors', 'is this French company active', 'NAF code', 'French company registry'."
+description: "Look up French companies for free via the official DINUM 'Recherche d'entreprises' API - no key, no registration - returning identity (SIREN, nom_complet), registered office (siege address, SIRET, code postal, departement), NAF/APE activity code, legal form, headcount band, creation date, active/ceased status, and directors (dirigeants). Backed by INSEE Sirene + INPI RNE open data. Use for KYB / know-your-business checks, SIREN/SIRET resolution, French company verification, director discovery, and French company due diligence. Trigger on: 'France company lookup', 'SIREN lookup', 'SIRET', 'check a French company', 'recherche entreprise', 'French directors', 'is this French company active', 'NAF code', 'French company registry'."
 metadata:
   version: 1.0.0
-  author: regdata
+  author: getregdata
   tags:
     - france
     - siren
@@ -31,7 +31,7 @@ metadata:
 
 # france-company-lookup
 
-Free, official French company data from the DINUM "Recherche d'entreprises" API. This skill needs no API key at all - it queries the government's public open-data API directly. Use it as the front door for French entity verification.
+Free, official French company data from the DINUM "Recherche d'entreprises" API. This skill needs no API key at all - it queries the government's public open-data API directly. Use it for French entity verification.
 
 ## Persona
 
@@ -107,7 +107,7 @@ curl "https://recherche-entreprises.api.gouv.fr/search?q=siren:130025265"
 
 **etat_administratif** - `A` (actif) is the pass condition. `C` (cesse / radiee) means the legal unit is closed - stop and flag; a ceased entity cannot trade. This mirrors the siege establishment state, so also sanity-check the office is not itself closed.
 
-**It is a SEARCH API, not a full-profile dossier API.** It returns identity, office and directors - and stops there. A `finances{}` object exists but carries only limited CA (turnover) / resultat net for the minority of entities that publish accounts. There are **no full financial statements, no balance sheet, no shareholders/associes, no beneficial-ownership chain, and no court/insolvency filings.** Treat missing depth as "not covered by this API", not "the company has none".
+**It is a SEARCH API, not a full-profile dossier API.** It returns identity, office and directors - and stops there. A `finances{}` object exists but carries only limited CA (turnover) / resultat net for the minority of entities that publish accounts. There are **no full financial statements, no balance sheet, no shareholders/associes, no beneficial-ownership chain, and no court/insolvency filings.** Treat a missing item as "not covered by this API", not "the company has none".
 
 **dirigeants can be partial or stale.** The directors come from INPI RNE and may lag reality or be incomplete for some legal forms.
 
@@ -117,9 +117,9 @@ curl "https://recherche-entreprises.api.gouv.fr/search?q=siren:130025265"
 
 **429** - you share the 7 req/s ceiling with everyone on your IP. For batch KYB, throttle client-side and back off on `429`; do not hammer-retry.
 
-**Want the upstream feeds directly?** Two deeper sources are free but need a (free) key: the **INSEE Sirene API** (`api.insee.fr`, free key) for authoritative establishment-level data, and the **INPI RNE API** (`registre-national-entreprises.inpi.fr`, free account) for richer legal, beneficial-owner and actes (filed documents) data. This DINUM API is the convenient key-free aggregation of both.
+**Upstream sources.** This API aggregates two official registers that also have their own APIs, each needing a free key: the **INSEE Sirene API** (`api.insee.fr`) for establishment-level data, and the **INPI RNE API** (`registre-national-entreprises.inpi.fr`) for legal, beneficial-owner and filed-document data. This skill uses neither.
 
 ## Related skills
 
 - **`gleif-lei-lookup`** - resolve an entity's global LEI and its parent/child structure across borders, then come here for the French local detail.
-- **`sanctions-pep-screening`** - screen the dirigeants you found here against sanctions and PEP lists.
+- **`sanctions-screening`** - screen the dirigeants you found here against the official sanctions lists.

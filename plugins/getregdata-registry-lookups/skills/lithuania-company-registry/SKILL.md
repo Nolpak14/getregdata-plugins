@@ -1,9 +1,9 @@
 ---
 name: lithuania-company-registry
-description: "Look up Lithuanian companies for free via the official Register of Legal Entities (Juridiniu asmenu registras / JAR), operated by Registru centras and published as keyless open data on data.gov.lt - company profile, company code (imones kodas / ja_kodas), legal form, registered address, registration and deregistration dates, management bodies, capital, and financial statements. Use for KYB / know-your-business checks, counterparty verification, director discovery, and Lithuanian company due diligence. Trigger on: 'Lithuania company lookup', 'JAR', 'Juridiniu asmenu registras', 'Registru centras', 'imones kodas', 'Lithuanian company code', 'check a Lithuanian company', 'Lithuanian directors', 'is this Lithuanian company deregistered'."
+description: "Look up Lithuanian companies for free via the official Register of Legal Entities (Juridiniu asmenu registras / JAR), operated by Registru centras and published as keyless open data on data.gov.lt - company profile, company code (imones kodas / ja_kodas), legal form, registered address, registration and deregistration dates, management bodies, capital, and financial statements. Use for KYB / know-your-business checks, counterparty verification, and Lithuanian company due diligence. Trigger on: 'Lithuania company lookup', 'JAR', 'Juridiniu asmenu registras', 'Registru centras', 'imones kodas', 'Lithuanian company code', 'check a Lithuanian company', 'is this Lithuanian company deregistered'."
 metadata:
   version: 1.0.0
-  author: regdata
+  author: getregdata
   tags:
     - jar
     - juridiniu-asmenu-registras
@@ -23,7 +23,7 @@ metadata:
     - "Registru centras company data"
     - "check a Lithuanian company"
     - "Lithuanian company code imones kodas"
-    - "Lithuanian directors and management bodies"
+    - "Lithuanian management bodies"
     - "is this Lithuanian company registered or deregistered"
     - "KYB check Lithuanian company"
     - "verify a Lithuanian supplier"
@@ -31,9 +31,9 @@ metadata:
 
 # lithuania-company-registry
 
-Free, official Lithuanian company data from the Register of Legal Entities (Juridiniu asmenu registras, **JAR**), operated by **Registru centras** and published as keyless open data on the national portal **data.gov.lt** via the Spinta API. This skill needs no API key at all - the datasets are open. Use it as the front door for Lithuanian entity verification.
+Free, official Lithuanian company data from the Register of Legal Entities (Juridiniu asmenu registras, **JAR**), operated by **Registru centras** and published as keyless open data on the national portal **data.gov.lt** via the Spinta API. This skill needs no API key at all - the datasets are open. Use it for Lithuanian entity verification.
 
-This completes the **Baltic trio** alongside the `latvia-company-registry` skill (Estonia is the third neighbour) - all three publish their national company registers as free, keyless open data.
+Latvia publishes its register the same way - see the `latvia-company-registry` skill.
 
 ## Persona
 
@@ -46,7 +46,7 @@ You are a KYB / due-diligence analyst verifying Lithuanian companies against the
 - **Registered addresses (buveines)**, **capital (ja_kapitalas)**, and **financial statements** - balanso_ataskaitos (balance sheet) plus pelno_ataskaitos (profit/loss), each its own sub-dataset.
 - **Registered vs deregistered split** - registered entities live under `iregistruoti/`, deregistered ones under `isregistruoti/`, so the registration state is part of the path.
 
-Data is licensed **CC-BY 4.0** - free reuse **with attribution to Registru centras**. Read-only. Note the split: this free open-data path fully covers company lookup, but Registru centras's own paid services (extended official extract, real-time subscriptions, full financial documents) remain paid - the open data is the free front door, not a replacement for a certified extract.
+Data is licensed **CC-BY 4.0** - free reuse **with attribution to Registru centras**. Read-only. Note the split: this open-data path fully covers company lookup; the certified official extract and full financial documents are separate Registru centras services, not open data.
 
 ## Authentication
 
@@ -62,7 +62,7 @@ Ask the user for whichever is missing:
 
 Base URL: `https://get.data.gov.lt/datasets/gov/rc/jar/` - Spinta open data, responses are JSON. Append `format(json)` to force JSON (JSONL, CSV, RDF and HTML are also available).
 
-**Important:** hit the API host `get.data.gov.lt`. The human-facing `data.gov.lt` HTML pages return `403` to bots - do not scrape those; call the API host instead.
+**Important:** use the API host `get.data.gov.lt`. The `data.gov.lt` pages are the catalogue for people, not an API.
 
 Registered entities live under `iregistruoti/`, deregistered under `isregistruoti/`. The main entity resource is `JuridinisAsmuo`.
 
@@ -139,6 +139,6 @@ curl 'https://get.data.gov.lt/datasets/gov/rc/jar/iregistruoti/JuridinisAsmuo?ja
 
 ## Related skills
 
-- **`latvia-company-registry`** - the Baltic sibling; free, keyless Latvian register with open board members and, unusually, open UBO. Together these two skills complete the Baltic trio.
+- **`latvia-company-registry`** - the Baltic sibling; free, keyless Latvian register with open board members and, unusually, open UBO.
 - **`gleif-lei-lookup`** - resolve an entity's global LEI and its parent/child structure across borders, then pull the local record from the right national source (like this one).
 - **`vies-vat-validation`** - validate the Lithuanian (or any EU) VAT/PVM number; JAR does not carry VAT, so VIES is how you confirm the entity's VAT registration alongside the company code.
