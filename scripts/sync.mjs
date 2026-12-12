@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // Copies skills from the canonical repo (github.com/Nolpak14/getregdata, local ../getregdata)
-// into each plugin folder of this repo. The canonical repo stays the only place skills are
+// into each plugin repo. registry-lookups lives in its own repo (github.com/Nolpak14/registry-lookups,
+// local ../registry-lookups, override with REGISTRY_LOOKUPS_REPO) so the directory submission has its own
+// repository and path; this repo's marketplace points at it. The canonical repo stays the only place skills are
 // edited; this repo is a packaging layer for the Claude plugin directory.
 //
 //   node scripts/sync.mjs           copy (overwrite) every listed skill
@@ -26,7 +28,7 @@ const outName = (s) => RENAME[s] || s;
 // (keyed free skills join once they take their key through userConfig instead of $ENV).
 // Not shipped: vietnam-business (its only source is a private company's API with no stated terms).
 const PLUGINS = {
-  'plugins/getregdata-registry-lookups': [
+  [process.env.REGISTRY_LOOKUPS_REPO || '../registry-lookups']: [
     'poland-company-registry', 'czech-company-registry', 'norway-company-registry', 'finland-company-registry',
     'france-company-lookup', 'latvia-company-registry', 'lithuania-company-registry', 'romania-company-registry',
     'vies-vat-validation', 'gleif-lei-lookup', 'sec-edgar-us', 'brazil-cnpj', 'costa-rica-hacienda',
@@ -49,7 +51,7 @@ function filesUnder(dir) {
 
 let drift = 0, copied = 0, leaks = 0, stale = 0;
 for (const [plugin, skills] of Object.entries(PLUGINS)) {
-  const dest = path.join(ROOT, plugin, 'skills');
+  const dest = path.resolve(ROOT, plugin, 'skills');
   const present = fs.existsSync(dest) ? fs.readdirSync(dest) : [];
   for (const extra of present.filter((d) => !skills.map(outName).includes(d))) {
     drift++; console.log(`EXTRA   ${plugin}/skills/${extra} (not in the list)`);
@@ -89,7 +91,7 @@ for (const [plugin, skills] of Object.entries(PLUGINS)) {
     }
   }
   // the README table lists exactly the shipped skills
-  const readme = norm(fs.readFileSync(path.join(ROOT, plugin, 'README.md')));
+  const readme = norm(fs.readFileSync(path.resolve(ROOT, plugin, 'README.md')));
   const listed = [...readme.matchAll(/^\| `([a-z0-9-]+)` \|/gm)].map((m) => m[1]);
   const shippedNames = skills.map(outName);
   for (const n of shippedNames.filter((n) => !listed.includes(n))) { stale++; console.log(`README  ${plugin}: ${n} is shipped but not in the table`); }

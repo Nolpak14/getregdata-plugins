@@ -5,7 +5,7 @@
   "plugins": [
     {
       "name": "getregdata-registry-lookups",
-      "source": "./plugins/getregdata-registry-lookups",
+      "source": { "source": "github", "repo": "Nolpak14/registry-lookups" },
       "description": "Free company lookups from official government registers - no API key. Poland (KRS, VAT white list), Czechia (ARES), Nordics, Baltics, France, LatAm, Asia, EU VAT, LEI, sanctions and procurement.",
       "category": "productivity"
     }

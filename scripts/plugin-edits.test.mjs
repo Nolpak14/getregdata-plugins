@@ -7,7 +7,7 @@ import { applyPluginEdits, renameSkills, RENAME } from './plugin-edits.mjs';
 import { findLeaks } from './transform.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const PLUGIN = path.join(ROOT, 'plugins', 'getregdata-registry-lookups');
+const PLUGIN = path.resolve(ROOT, process.env.REGISTRY_LOOKUPS_REPO || '../registry-lookups');
 const skillDirs = fs.readdirSync(path.join(PLUGIN, 'skills'));
 const read = (s) => fs.readFileSync(path.join(PLUGIN, 'skills', s, 'SKILL.md'), 'utf8');
 
